@@ -1,1810 +1,719 @@
-<!-- 
-git add .
-git commit -m "update index"
-git push 
--->
-
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The 4th Dimension</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Bebas+Neue&display=swap"
-    rel="stylesheet" />
-  <link rel="icon" type="image/webp" href="https://i.postimg.cc/dtmkgtVL/Screenshot-2026-05-19-195615.png">
-  <style>
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --bg: #05050f;
-      --bg2: #080818;
-      --bg3: #0a0a20;
-      --void: #020208;
-      --gold: #f5c518;
-      --gold-dim: #9a7c10;
-      --gold-glow: rgba(245, 197, 24, 0.12);
-      --gold-glow2: rgba(245, 197, 24, 0.05);
-      --blue: #6abaff;
-      --blue-bright: #89cfff;
-      --blue-dim: #3a7acc;
-      --purple: #9b7fff;
-      --text: #ffffff;
-      --text-mid: #d0d8f0;
-      --text-dim: #a0aac8;
-      --text-small: #ffffff;
-      --border: rgba(100, 170, 255, 0.22);
-      --border-hi: rgba(106, 186, 255, 0.55);
-      --border-glow: rgba(106, 186, 255, 0.12);
-      --sidebar-w: 260px;
-      --body: 'Poppins', sans-serif;
-      --mono: 'Poppins', sans-serif;
-      --display: 'Bebas Neue', sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: radial-gradient(ellipse at bottom, #0b1225 0%, #05050f 60%, #020208 100%);
-      color: var(--text);
-      font-family: var(--body);
-      font-size: 15px;
-      line-height: 1.7;
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* ══ STARS CANVAS ══ */
-    #stars {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* ══ MOVING STARDUST LAYER (like diary site) ══ */
-    body::before {
-      content: "";
-      position: fixed;
-      width: 200%;
-      height: 200%;
-      background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
-      opacity: 0.55;
-      animation: moveStars 120s linear infinite;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    @keyframes moveStars {
-      from {
-        transform: translate(0, 0);
-      }
-
-      to {
-        transform: translate(-50%, -50%);
-      }
-    }
-
-    /* ══ NEBULA ORBS ══ */
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(110px);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .orb-1 {
-      width: 700px;
-      height: 700px;
-      background: radial-gradient(circle, rgba(60, 100, 255, 0.20) 0%, transparent 65%);
-      top: -250px;
-      right: -200px;
-    }
-
-    .orb-2 {
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(106, 186, 255, 0.12) 0%, transparent 65%);
-      bottom: 10%;
-      left: -180px;
-    }
-
-    .orb-3 {
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(80, 140, 255, 0.14) 0%, transparent 65%);
-      top: 40%;
-      right: 5%;
-    }
-
-    .orb-4 {
-      width: 400px;
-      height: 400px;
-      background: radial-gradient(circle, rgba(155, 127, 255, 0.12) 0%, transparent 65%);
-      bottom: -80px;
-      left: 30%;
-    }
-
-    .orb-5 {
-      width: 350px;
-      height: 350px;
-      background: radial-gradient(circle, rgba(245, 197, 24, 0.08) 0%, transparent 65%);
-      top: 20%;
-      left: 10%;
-    }
-
-    /* ══ SIDEBAR ══ */
-    .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 100vh;
-      width: var(--sidebar-w);
-      background: rgba(5, 8, 25, 0.88);
-      backdrop-filter: blur(32px) saturate(1.8);
-      border-right: 1px solid var(--border);
-      box-shadow: 2px 0 30px rgba(100, 170, 255, 0.08), inset -1px 0 0 rgba(106, 186, 255, 0.1);
-      z-index: 300;
-      display: flex;
-      flex-direction: column;
-      padding: 2rem 0;
-      transform: translateX(0);
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .sidebar.closed {
-      transform: translateX(calc(-1 * var(--sidebar-w)));
-    }
-
-    .sidebar-top {
-      padding: 0 1.5rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.5rem;
-    }
-
-    .sidebar-logo {
-      font-family: var(--display);
-      font-size: 2.2rem;
-      color: var(--gold);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      display: block;
-      line-height: 1;
-      margin-bottom: 0.3rem;
-      text-shadow: 0 0 30px rgba(245, 197, 24, 0.35);
-    }
-
-    .sidebar-tagline {
-      font-family: var(--body);
-      font-size: 0.6rem;
-      font-weight: 400;
-      color: var(--text-dim);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .sidebar-section-label {
-      font-family: var(--body);
-      font-size: 0.56rem;
-      font-weight: 600;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--blue);
-      padding: 0 1.5rem;
-      margin-bottom: 0.5rem;
-      text-shadow: 0 0 12px rgba(106, 186, 255, 0.4);
-    }
-
-    .sidebar-links {
-      list-style: none;
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .sidebar-links::-webkit-scrollbar {
-      width: 3px;
-    }
-
-    .sidebar-links::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .sidebar-links::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 2px;
-    }
-
-    .sidebar-links a {
-      display: block;
-      padding: 0.55rem 1.5rem;
-      font-family: var(--body);
-      font-size: 0.67rem;
-      font-weight: 400;
-      letter-spacing: 0.04em;
-      color: var(--text-mid);
-      text-decoration: none;
-      text-transform: uppercase;
-      transition: color 0.2s, background 0.2s, padding-left 0.2s, border-color 0.2s;
-      border-left: 2px solid transparent;
-    }
-
-    .sidebar-links a:hover,
-    .sidebar-links a.active {
-      color: var(--blue-bright);
-      background: rgba(106, 186, 255, 0.07);
-      border-left-color: var(--blue);
-      padding-left: 2rem;
-      text-shadow: 0 0 12px rgba(106, 186, 255, 0.4);
-    }
-
-    .sidebar-footer {
-      padding: 1.25rem 1.5rem 0;
-      border-top: 1px solid var(--border);
-      margin-top: auto;
-    }
-
-    .sidebar-footer a {
-      font-family: var(--body);
-      font-size: 0.62rem;
-      font-weight: 400;
-      color: var(--text-dim);
-      text-decoration: none;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-
-    .sidebar-footer a:hover {
-      color: var(--blue-bright);
-      text-shadow: 0 0 12px rgba(106, 186, 255, 0.4);
-    }
-
-    /* ══ TOP NAV ══ */
-    nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 200;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      padding: 0 1.75rem;
-      background: rgba(5, 8, 25, 0.72);
-      backdrop-filter: blur(24px) saturate(1.6);
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 24px rgba(100, 170, 255, 0.10), 0 0 0 0.5px rgba(106, 186, 255, 0.08);
-    }
-
-    .nav-toggle {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-dim);
-      font-size: 1.2rem;
-      line-height: 1;
-      padding: 4px 6px;
-      transition: color 0.2s;
-      flex-shrink: 0;
-      font-family: var(--body);
-    }
-
-    .nav-toggle:hover {
-      color: var(--blue-bright);
-    }
-
-    /* ══ PAGE SHIFT ══ */
-    .page {
-      margin-left: var(--sidebar-w);
-      transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      z-index: 1;
-    }
-
-    .page.expanded {
-      margin-left: 0;
-    }
-
-    /* ══ HERO ══ */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 7rem 3.5rem 5rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-ghost {
-      position: absolute;
-      right: -0.02em;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--display);
-      font-size: clamp(12rem, 28vw, 28rem);
-      color: transparent;
-      -webkit-text-stroke: 1px rgba(106, 186, 255, 0.07);
-      pointer-events: none;
-      line-height: 1;
-      user-select: none;
-      animation: ghostDrift 9s ease-in-out infinite alternate;
-    }
-
-    @keyframes ghostDrift {
-      from {
-        transform: translateY(-50%) translateX(0);
-      }
-
-      to {
-        transform: translateY(-52%) translateX(-0.6%);
-      }
-    }
-
-    .hero-eyebrow {
-      font-family: var(--body);
-      font-size: 0.66rem;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--blue-bright);
-      margin-bottom: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      animation: fadeUp 0.8s ease both;
-      text-shadow: 0 0 18px rgba(106, 186, 255, 0.5);
-    }
-
-    .hero-eyebrow::before {
-      content: '';
-      width: 36px;
-      height: 1px;
-      background: var(--blue);
-      display: block;
-      flex-shrink: 0;
-      box-shadow: 0 0 8px var(--blue);
-    }
-
-    .hero-title {
-      font-family: var(--display);
-      font-size: clamp(4rem, 9vw, 9rem);
-      line-height: 0.92;
-      letter-spacing: 0.02em;
-      color: #ffffff;
-      margin-bottom: 0.5rem;
-      animation: fadeUp 0.8s 0.1s ease both;
-    }
-
-    .hero-title .accent {
-      color: var(--gold);
-      display: block;
-      text-shadow: 0 0 80px rgba(245, 197, 24, 0.35), 0 0 160px rgba(245, 197, 24, 0.15);
-    }
-
-    .hero-subtitle {
-      font-family: var(--body);
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      color: var(--blue-bright);
-      text-transform: uppercase;
-      margin-bottom: 2rem;
-      animation: fadeUp 0.8s 0.15s ease both;
-      text-shadow: 0 0 16px rgba(106, 186, 255, 0.4);
-    }
-
-    .hero-desc {
-      max-width: 44ch;
-      color: var(--text-mid);
-      font-size: 0.94rem;
-      font-weight: 300;
-      line-height: 1.9;
-      margin-bottom: 3rem;
-      animation: fadeUp 0.8s 0.2s ease both;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      animation: fadeUp 0.8s 0.28s ease both;
-    }
-
-    .btn-primary {
-      background: var(--gold);
-      color: #05050f;
-      padding: 0.75rem 2rem;
-      font-family: var(--body);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
-      display: inline-block;
-    }
-
-    .btn-primary:hover {
-      background: #ffd84d;
-      box-shadow: 0 0 30px rgba(245, 197, 24, 0.45);
-      transform: translateY(-2px);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--blue-bright);
-      padding: 0.75rem 2rem;
-      font-family: var(--body);
-      font-size: 0.7rem;
-      font-weight: 500;
-      text-decoration: none;
-      border: 1px solid var(--border-hi);
-      cursor: pointer;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-      display: inline-block;
-    }
-
-    .btn-ghost:hover {
-      background: rgba(106, 186, 255, 0.1);
-      transform: translateY(-2px);
-      box-shadow: 0 0 20px rgba(106, 186, 255, 0.2);
-    }
-
-    .hero-scroll {
-      position: absolute;
-      bottom: 2.5rem;
-      left: 3.5rem;
-      font-family: var(--body);
-      font-size: 0.62rem;
-      font-weight: 400;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      animation: fadeUp 0.8s 0.5s ease both;
-    }
-
-    .scroll-line {
-      width: 0;
-      height: 1px;
-      background: var(--blue);
-      animation: scrollExpand 1.5s 1.2s ease forwards;
-      box-shadow: 0 0 6px var(--blue);
-    }
-
-    @keyframes scrollExpand {
-      to {
-        width: 40px;
-      }
-    }
-
-    /* ══ TICKER ══ */
-    .ticker-wrap {
-      overflow: hidden;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: rgba(5, 8, 25, 0.65);
-      padding: 0.65rem 0;
-      position: relative;
-      z-index: 1;
-      box-shadow: 0 0 20px rgba(100, 170, 255, 0.06);
-    }
-
-    .ticker-track {
-      display: flex;
-      gap: 3rem;
-      white-space: nowrap;
-      animation: ticker 24s linear infinite;
-    }
-
-    .ticker-item {
-      font-family: var(--body);
-      font-size: 0.62rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      flex-shrink: 0;
-    }
-
-    .ticker-item span {
-      color: var(--blue-bright);
-      margin: 0 0.4rem;
-    }
-
-    @keyframes ticker {
-      from {
-        transform: translateX(0)
-      }
-
-      to {
-        transform: translateX(-50%)
-      }
-    }
-
-    /* ══ DIVIDER ══ */
-    .divider {
-      width: 100%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(100, 170, 255, 0.35) 30%, rgba(100, 170, 255, 0.35) 70%, transparent);
-      position: relative;
-      z-index: 1;
-      box-shadow: 0 0 8px rgba(100, 170, 255, 0.1);
-    }
-
-    /* ══ SECTIONS ══ */
-    section {
-      padding: 6rem 3.5rem;
-      max-width: 860px;
-      position: relative;
-      z-index: 1;
-    }
-
-    #begin {
-      max-width: 1150px;
-      padding-left: 3.5rem;
-      padding-right: 2rem;
-      padding-bottom: 4rem;
-    }
-
-    #time {
-      max-width: 1150px;
-      padding-left: 3.5rem;
-      padding-right: 2rem;
-      padding-bottom: 4rem;
-      padding-top: 1rem;
-    }
-
-    .section-label {
-      font-family: var(--body);
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--blue-bright);
-      margin-bottom: 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      text-shadow: 0 0 14px rgba(106, 186, 255, 0.45);
-    }
-
-    .section-label::before {
-      content: '';
-      display: block;
-      width: 16px;
-      height: 1px;
-      background: var(--blue);
-      box-shadow: 0 0 6px var(--blue);
-    }
-
-    .section-title {
-      font-family: var(--display);
-      font-size: clamp(2.5rem, 5vw, 4.5rem);
-      letter-spacing: 0.03em;
-      color: #13bbdc;
-      margin-bottom: 0.5rem;
-      line-height: 0.95;
-    }
-
-    .section-sub {
-      color: var(--text-mid);
-      font-size: 0.9rem;
-      font-weight: 300;
-      max-width: 54ch;
-      line-height: 1.9;
-      margin-bottom: 3rem;
-      margin-top: 0.75rem;
-    }
-
-    .glitch {
-      position: relative;
-    }
-
-    .glitch::before,
-    .glitch::after {
-      content: attr(data-text);
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-    }
-
-    .glitch::before {
-      color: #ff004c;
-      animation: glitch1 3s infinite;
-    }
-
-    .glitch::after {
-      color: #00fff9;
-      animation: glitch2 2s infinite;
-    }
-
-    @keyframes glitch1 {
-
-      0%,
-      90%,
-      100% {
-        opacity: 0;
-        transform: none;
-      }
-
-      92% {
-        opacity: 0.8;
-        transform: translate(-3px, 1px) skewX(-2deg);
-        clip-path: inset(20% 0 50% 0);
-      }
-
-      94% {
-        opacity: 0.6;
-        transform: translate(3px, -1px) skewX(2deg);
-        clip-path: inset(60% 0 10% 0);
-      }
-
-      96% {
-        opacity: 0.8;
-        transform: translate(-2px, 2px);
-        clip-path: inset(40% 0 30% 0);
-      }
-
-      98% {
-        opacity: 0;
-      }
-    }
-
-    @keyframes glitch2 {
-
-      0%,
-      91%,
-      100% {
-        opacity: 0;
-        transform: none;
-      }
-
-      93% {
-        opacity: 0.7;
-        transform: translate(3px, -1px) skewX(1deg);
-        clip-path: inset(50% 0 20% 0);
-      }
-
-      95% {
-        opacity: 0.5;
-        transform: translate(-3px, 1px);
-        clip-path: inset(10% 0 70% 0);
-      }
-
-      97% {
-        opacity: 0.7;
-        transform: translate(2px, -2px) skewX(-1deg);
-        clip-path: inset(30% 0 40% 0);
-      }
-
-      99% {
-        opacity: 0;
-      }
-    }
-
-    /* ══ CONTENT BLOCKS ══ */
-    .content-block {
-      margin-bottom: 3rem;
-      padding-bottom: 3rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .content-block:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-
-    .content-block-eyebrow {
-      font-family: var(--body);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--blue);
-      margin-bottom: 0.5rem;
-      text-shadow: 0 0 10px rgba(106, 186, 255, 0.35);
-    }
-
-    .content-block-title {
-      font-family: var(--display);
-      font-size: clamp(1.5rem, 2.5vw, 2.2rem);
-      letter-spacing: 0.03em;
-      color: #ffffff;
-      line-height: 1;
-      margin-bottom: 1rem;
-    }
-
-    .content-block p {
-      color: var(--text-mid);
-      font-size: 0.92rem;
-      font-weight: 300;
-      line-height: 2;
-      max-width: 60ch;
-      margin-bottom: 0.85rem;
-    }
-
-    .content-block p:last-child {
-      margin-bottom: 0;
-    }
-
-    .content-block p strong {
-      color: var(--gold);
-      font-weight: 500;
-    }
-
-    .formula {
-      font-family: var(--body);
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--blue-bright);
-      letter-spacing: 0.06em;
-      margin-top: 1.25rem;
-      padding: 0.85rem 1.2rem;
-      border-left: 2px solid rgba(106, 186, 255, 0.55);
-      background: rgba(80, 140, 255, 0.07);
-      display: inline-block;
-      box-shadow: inset 0 0 20px rgba(100, 170, 255, 0.04), 0 0 12px rgba(106, 186, 255, 0.08);
-      border-radius: 0 4px 4px 0;
-    }
-
-    /* ══ ROW LIST ══ */
-    .row-list {
-      border: 1px solid var(--border);
-      background: rgba(5, 10, 30, 0.65);
-      border-radius: 2px;
-      box-shadow: 0 0 20px rgba(100, 170, 255, 0.05);
-    }
-
-    .row-item {
-      display: grid;
-      grid-template-columns: 70px 1fr 1.6fr;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.25s;
-    }
-
-    .row-item:last-child {
-      border-bottom: none;
-    }
-
-    .row-item:hover {
-      background: rgba(100, 170, 255, 0.05);
-    }
-
-    .row-item>div {
-      padding: 1.2rem 1.4rem;
-      border-right: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-
-    .row-item>div:last-child {
-      border-right: none;
-    }
-
-    .row-idx {
-      font-family: var(--body);
-      color: var(--blue-bright);
-      font-size: 0.66rem;
-      letter-spacing: 0.1em;
-      font-weight: 600;
-    }
-
-    .row-name {
-      font-family: var(--body);
-      color: #ffffff;
-      font-size: 0.76rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .row-detail {
-      color: var(--text-mid);
-      font-weight: 300;
-      line-height: 1.7;
-      font-size: 0.82rem;
-    }
-
-    /* ══ TWO COL ══ */
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: start;
-    }
-
-    .prose p {
-      color: var(--text-mid);
-      font-size: 0.9rem;
-      font-weight: 300;
-      line-height: 2;
-      margin-bottom: 1.2rem;
-    }
-
-    .prose p strong {
-      color: var(--gold);
-      font-weight: 500;
-    }
-
-    /* ══ STAT GRID ══ */
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      background: var(--border);
-    }
-
-    .stat-box {
-      background: rgba(5, 10, 30, 0.75);
-      padding: 1.75rem;
-      position: relative;
-      overflow: hidden;
-      transition: background 0.25s;
-    }
-
-    .stat-box:hover {
-      background: rgba(15, 20, 50, 0.85);
-    }
-
-    .stat-box::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      height: 2px;
-      width: 0%;
-      background: var(--blue);
-      transition: width 0.5s ease;
-      box-shadow: 0 0 8px var(--blue);
-    }
-
-    .stat-box:hover::after {
-      width: 100%;
-    }
-
-    .stat-num {
-      font-family: var(--display);
-      font-size: 3rem;
-      color: var(--gold);
-      letter-spacing: -0.02em;
-      line-height: 1;
-      margin-bottom: 0.5rem;
-      text-shadow: 0 0 40px rgba(245, 197, 24, 0.25);
-    }
-
-    .stat-label {
-      font-family: var(--body);
-      font-size: 0.64rem;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    /* ══ FOOTER ══ */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.4rem 3.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      z-index: 1;
-      background: rgba(5, 8, 25, 0.75);
-      backdrop-filter: blur(20px);
-      box-shadow: 0 -1px 30px rgba(100, 170, 255, 0.08);
-    }
-
-    .footer-logo {
-      font-family: var(--display);
-      font-size: 1.3rem;
-      color: var(--gold);
-      letter-spacing: 0.04em;
-      text-shadow: 0 0 20px rgba(245, 197, 24, 0.3);
-    }
-
-    .footer-copy {
-      font-family: var(--body);
-      font-size: 0.62rem;
-      font-weight: 400;
-      color: var(--text-dim);
-      letter-spacing: 0.1em;
-    }
-
-    .footer-gh a {
-      font-family: var(--body);
-      font-size: 0.62rem;
-      font-weight: 400;
-      color: var(--text-dim);
-      text-decoration: none;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-
-    .footer-gh a:hover {
-      color: var(--blue-bright);
-      text-shadow: 0 0 12px rgba(106, 186, 255, 0.4);
-    }
-
-    /* ══ ANIMATIONS ══ */
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(22px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ══ MOBILE ══ */
-    @media (max-width: 768px) {
-      .page {
-        margin-left: 0 !important;
-      }
-
-      .sidebar {
-        transform: translateX(calc(-1 * var(--sidebar-w)));
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      nav,
-      .hero,
-      section {
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-      }
-
-      .hero-scroll {
-        left: 1.5rem;
-      }
-
-      .two-col {
-        grid-template-columns: 1fr;
-        gap: 2.5rem;
-      }
-
-      .row-item {
-        grid-template-columns: 50px 1fr;
-      }
-
-      .row-detail {
-        display: none;
-      }
-
-      footer {
-        padding: 1.25rem 1.5rem;
-        flex-direction: column;
-        gap: 0.75rem;
-      }
-    }
-
-    #fs-btn {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      background: rgba(5, 10, 30, 0.85);
-      border: 1px solid var(--border-hi);
-      color: var(--blue-bright);
-      font-size: 1.4rem;
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      cursor: pointer;
-      z-index: 999;
-      backdrop-filter: blur(12px);
-      transition: all 0.2s;
-    }
-
-    #fs-btn:hover {
-      background: rgba(106, 186, 255, 0.15);
-      box-shadow: 0 0 16px rgba(106, 186, 255, 0.3);
-    }
-
-    /* Scroll Bar Adjustment */
-    ::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: var(--bg);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--blue-dim);
-    }
-  </style>
-</head>
-
-<body>
-
-  <canvas id="stars"></canvas>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-  <div class="orb orb-4"></div>
-  <div class="orb orb-5"></div>
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-top">
-      <a href="#" class="sidebar-logo">4D</a>
-      <div class="sidebar-tagline">/ NotRachit</div>
-    </div>
-    <div class="sidebar-section-label">Contents</div>
-    <ul class="sidebar-links" id="sidebar-links">
-      <li><a href="#begin">Is 4D Real !?</a></li>
-      <li><a href="#time">4th dimension as time ?</a></li>
-      <li><a href="#newtonian">Newtonian Mechanics</a></li>
-      <li><a href="#maxwell">Maxwell equations</a></li>
-      <li><a href="#michelson">Michelson–Morley experiment</a></li>
-      <li><a href="#lorentz">Lorentz transformations</a></li>
-      <li><a href="#special">Special relativity</a></li>
-      <li><a href="#minkowski">Minkowski spacetime</a></li>
-      <li><a href="#general">General relativity basics</a></li>
-      <li><a href="#tensor">Tensor mathematics</a></li>
-      <li><a href="#quantum">Quantum mechanics foundations</a></li>
-      <li><a href="#quantum-field">Quantum field theory</a></li>
-      <li><a href="#kaluza">Kaluza–Klein theory</a></li>
-      <li><a href="#string">String theory / M-theory</a></li>
-    </ul>
-    <div class="sidebar-footer">
-      <a href="https://github.com" target="_blank">GitHub ↗</a>
-    </div>
-  </aside>
-
-  <!-- TOP NAV -->
-  <nav>
-    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
-  </nav>
-
-  <!-- PAGE -->
-  <div class="page" id="page">
-
-    <!-- HERO -->
-    <div class="hero">
-      <div class="hero-ghost" aria-hidden="true">4D</div>
-      <p class="hero-eyebrow">Personal Thesis · Physics · 2nd Year</p>
-      <h1 class="hero-title">
-        The
-        <span class="accent">4th Dimension</span>
-      </h1>
-      <p class="hero-subtitle">Special Relativity · General Relativity · Quantum</p>
-      <p class="hero-desc">
-        A personal thesis exploring the fourth dimension through special relativity, general relativity, and quantum
-        mechanics — and why the universe's two greatest theories still refuse to agree.
-      </p>
-      <div class="hero-actions">
-        <a href="#begin" class="btn-primary">Start Reading</a>
-        <a href="#tensor" class="btn-ghost">The Big Problem</a>
-      </div>
-      <div class="hero-scroll">
-        <div class="scroll-line"></div> Scroll to explore
-      </div>
-    </div>
-
-    <!-- TICKER -->
-    <div class="ticker-wrap" aria-hidden="true">
-      <div class="ticker-track">
-        <span class="ticker-item">Special Relativity<span>—</span></span>
-        <span class="ticker-item">E = mc²<span>—</span></span>
-        <span class="ticker-item">General Relativity<span>—</span></span>
-        <span class="ticker-item">Spacetime Curvature<span>—</span></span>
-        <span class="ticker-item">Quantum Mechanics<span>—</span></span>
-        <span class="ticker-item">4th Dimension<span>—</span></span>
-        <span class="ticker-item">Lorentz Transform<span>—</span></span>
-        <span class="ticker-item">Wave Function<span>—</span></span>
-        <span class="ticker-item">String Theory<span>—</span></span>
-        <span class="ticker-item">Holographic Principle<span>—</span></span>
-        <span class="ticker-item">Special Relativity<span>—</span></span>
-        <span class="ticker-item">E = mc²<span>—</span></span>
-        <span class="ticker-item">General Relativity<span>—</span></span>
-        <span class="ticker-item">Spacetime Curvature<span>—</span></span>
-        <span class="ticker-item">Quantum Mechanics<span>—</span></span>
-        <span class="ticker-item">4th Dimension<span>—</span></span>
-        <span class="ticker-item">Lorentz Transform<span>—</span></span>
-        <span class="ticker-item">Wave Function<span>—</span></span>
-        <span class="ticker-item">String Theory<span>—</span></span>
-        <span class="ticker-item">Holographic Principle<span>—</span></span>
-      </div>
-    </div>
-
-
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <section id="begin">
-      <p class="section-label">Reality</p>
-      <h2 class="section-title">is 4d even real ?</h2>
-      <p class="section-sub glitch" data-text="A journey beyond the visible universe...">A journey beyond the visible
-        universe...</p>
-
-      <!-- Side by side layout -->
-      <div style="display: flex; align-items: flex-start; gap: 40px; flex-wrap: nowrap;">
-
-        <!-- Left: Animation -->
-        <div style="flex: 1 1 300px; min-width: 280px;">
-          <div class="content-block">
-            <div class="content-block-eyebrow">Elaborating why 4D is possible</div>
-            <div class="content-block-title">4D Logic</div>
-            <p>If we want to understand whether the <strong>4th Dimension</strong> could actually exist, we can use a
-              simple <strong>2D Analogy</strong>. Imagine living in a <strong>Two-Dimensional World</strong>. In that
-              world, objects could only move left-right and up-down, but not forward-backward in the way we understand
-              from a higher dimension. The beings living there would never even imagine another direction because, for
-              them, only a <strong>2D World</strong> exists. They would have no concept of an additional dimension
-              perpendicular to their world, which we would describe as the <strong>z-axis</strong>.</p>
-            <p>Similarly, we live in a <strong>3D World</strong>, so there could also be a <strong>4th
-                Dimension</strong>, then a <strong>5th Dimension</strong>, and so on. Humans may not be able to truly
-              visualize these <strong>Higher Dimensions</strong> because our brains are designed to interpret only three
-              spatial axes: <strong>x, y, and z</strong>. Just as a <strong>3D Being</strong> could explain to a
-              <strong>2D Being</strong> that there exists another perpendicular direction called the
-              <strong>z-axis</strong>, a hypothetical <strong>4D Being</strong> could tell us that there is another axis
-              perpendicular to <strong>x, y, and z</strong> — which we can call the <strong>w-axis</strong>.
-            </p>
-            <p>This analogy helps us understand that the existence of the <strong>4th Dimension</strong>, and even
-              <strong>Higher Dimensions</strong>, is logically possible even if we cannot directly imagine them.
-            </p>
-          </div>
-        </div>
-
-        <!-- Right: Content -->
-        <div style="flex: 0 0 auto; margin-left: auto; margin-right: -60px;">
-          <iframe src="animation.html" width="525" height="525" frameborder="0"
-            style="border:none; display:block;"></iframe>
-        </div>
-
-      </div>
-    </section>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <div class="divider"></div>
-
-    <section id="time">
-    </section>
-
-
-    <section id="time">
-      <p class="section-label">hypothesis</p>
-      <h2 class="section-title">4th dimension as time ?</h2>
-      <p class="section-sub">What if time itself is the Fourth Dimension?</p>
-
-      <div
-        style="display: flex; align-items: flex-start; gap: 40px; flex-wrap: nowrap; justify-content: space-between;">
-
-        <!-- Left: Content -->
-        <div style="flex: 1 1 300px; min-width: 280px;">
-          <div class="content-block">
-            <p>Whether time can truly be considered the <strong>4th Dimension</strong> is a topic that can lead to a lot
-              of
-              discussion. However, we do have several scientific theories and logical explanations that help us explore
-              whether time could actually be the fourth dimension.</p>
-
-            <p>To begin with the first piece of evidence, let us understand the <strong>Special Theory of
-                Relativity</strong> proposed by Albert Einstein to explain the relationship between space and time.</p>
-
-            <div class="content-block-eyebrow">His theory states: “The faster you move through space, <br> the slower
-              you move through time — and vice versa.”</div>
-
-            <p>As we continue, we will explore more such theories and concepts that help explain the possibility of the
-              <strong>4th Dimension</strong>. So, let us begin with the ideas that strongly suggest that <strong>time
-                could
-                be the fourth dimension</strong>.
-            </p>
-            </p>
-            <br>
-            <div class="content-block-title"># Scientific Evidence for Time as the Fourth Dimension</div>
-            <p><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxptuJRcOu49g3fs4KPFLh0AZdKcamykQF_g&s"
-                width="300" height="300"
-                style="float: right; margin-top: 2rem; margin-right: -450px; border-radius:24px; border:3px solid #5ba4f5; box-shadow:0 0 0 6px #1a3a6e, #5ba4f5; background:#111; object-fit: cover;">
-
-              1) While using <strong>Google Maps</strong>, the GPS satellites orbiting around <strong>20,000 km above
-                Earth</strong> experience weaker gravity compared to Earth’s surface. Because of this, time moves
-              slightly
-              faster for them. At the same time, their high speed in space also causes time to slow down due to
-              <strong>time
-                dilation</strong> predicted by relativity.
-
-              These differences in time are continuously corrected through precise calculations inside the satellite
-              systems. If scientists did not apply these corrections, GPS locations could become inaccurate by several
-              kilometers, causing maps and navigation to fail. This serves as a direct real-world proof that
-              <strong>time
-                dilation is real</strong>.
-            </p>
-            <br>
-            <p>2. Another powerful piece of evidence comes from the <strong>Muon Experiment</strong>, often considered
-              one
-              of the clearest proofs of <strong>time dilation</strong>. Muons are tiny <strong>subatomic
-                particles</strong>
-              created when cosmic rays collide with Earth’s upper atmosphere, nearly <strong>100 km above the
-                surface</strong>.
-
-              Normally, muons have an extremely short lifespan and should only be able to travel around <strong>600
-                meters</strong> before decaying. Theoretically, they should never be able to reach Earth’s surface.
-              However,
-              scientists consistently detect muons at ground level.
-
-              This happens because muons travel at speeds close to the <strong>speed of light</strong>. Due to
-              relativity,
-              time slows down dramatically for them. As a result, their very short lifetime stretches long enough for
-              them
-              to travel many kilometers and successfully reach Earth before decaying.
-            </p>
-            <br>
-            <p>3) The <strong>Hafele–Keating Experiment</strong> gave another real-world proof of <strong>time
-                dilation</strong>. In <strong>1971</strong>, scientists Joseph Hafele and Richard Keating placed highly
-              accurate <strong>atomic clocks</strong> inside airplanes and flew them around Earth, while another
-              identical
-              clock remained on the ground.
-              <br>
-              <u> # According to Albert Einstein’s relativity:</u>
-              <br>
-              - faster motion slows time <br>
-              - weaker gravity speeds time up <br>
-              <img src="https://cdn.eso.org/images/large/eso2208-eht-mwb.jpg" width="400" height="500"
-                style="float: right; margin-top: 1.5rem; margin-right: -520px; border-radius:24px; border:3px solid #5ba4f5; box-shadow:0 0 0 6px #1a3a6e, #5ba4f5; background:#111; object-fit: cover;">
-              After the flights, the airplane clocks showed small but measurable time differences exactly matching
-              Einstein’s predictions. This proved that <strong>time is actually affected by speed and gravity</strong>,
-              making time dilation a real physical effect, not just a theory.
-            </p>
-            <br>
-            <p>
-              4) In <strong>2019</strong>, scientists captured the first image of a <strong>black hole</strong> in the
-              Messier 87 galaxy using the Event Horizon Telescope. Near a black hole, gravity becomes so intense that
-              <strong>spacetime bends</strong> and time slows down dramatically. <br>
-
-              Because of this curved spacetime, light bends around the black hole instead of traveling in a straight
-              line,
-              creating the glowing ring and dark shadow seen in the image.
-
-              The behavior of the light matched Albert
-              Einstein’s predictions with remarkable accuracy. <br>
-
-              If spacetime curvature were not real, the image and light pattern around the black hole would not match
-              what
-              scientists observed.
-            <div class="content-block-eyebrow">On the right side, you can see the shadow image of our <br>galaxy’s own
-              black hole, Sagittarius A*, located at the <br> center of the Milky Way.
-            </div>
-            </p>
-            <br><br>
-            <div class="content-block-title"># Arguments Against Time as the Fourth Dimension</div> <br>
-            <iframe src="space_vs_time_axes.html" width="450" height="820" frameborder="0"
-              style="float: right; margin-top: 1rem; margin-right: -4.5rem; border:none; display:block; border-radius:16px;border-radius:24px; border:3px solid #5ba4f5; box-shadow:0 0 0 6px #1a3a6e, #5ba4f5; background:#111; object-fit: cover;"></iframe>
-            <p>1) In normal geometry, distance is calculated using d² = x² + y². Later, scientists wondered what would
-              happen if time were included along with space. In relativity, different observers measure space and time
-              differently, but the <strong>speed of light</strong> always remains constant. To explain this, physicists
-              developed the equation s² = x² + y² + z² - c²t² , where the first three terms represent
-              <strong>space</strong> and the last term represents <strong>time</strong>. The minus sign appears because
-              time behaves differently from normal spatial directions. Unlike space, where we can move freely, time only
-              moves forward, which is why it is treated as a different kind of dimension.
-            </p> <br>
-
-            <p>2) One major argument against time being a true <strong>dimension</strong> is the lack of freedom of
-              movement. In normal spatial dimensions like <strong>X, Y, and Z</strong>, we can move forward, backward,
-              or even stay still. However, in <strong>time</strong>, we only move in one direction — toward the future.
-              We cannot stop time, move backward through it, or freely choose our direction within it. Because of this,
-              some scientists argue that time behaves less like a dimension and more like a continuous flow or current
-              that carries everything forward.</p> <br>
-
-
-            <p>3) One of the biggest problems in physics is that <strong>General Relativity</strong> and <strong>Quantum
-                Mechanics</strong> describe time differently.
-
-              According to Albert Einstein’s relativity, time is a real and dynamic part of <strong>spacetime</strong>.
-              Gravity can bend spacetime and even slow time down near massive objects like black holes. <br>
-
-              But in <strong>Quantum Mechanics</strong>, time is treated as a fixed background clock that never changes.
-              <br>
-
-              The problem is that both theories are experimentally correct, yet they contradict each other about the
-              nature of time. When scientists tried combining them using the <strong>Wheeler–DeWitt Equation</strong>,
-              the equation surprisingly had no normal time term at all. <br>
-
-              This led some physicists to suggest that, at the deepest level, the universe may actually be
-              <strong>timeless</strong>, and time could simply be an emergent illusion.
-            </p> <br>
-            <div class="content-block-title"># conclusion</div> <br>
-            <p>In conclusion, many scientific experiments strongly suggest that <strong>time is connected to the 4th
-                Dimension</strong>. Time dilation, gravity, black holes, and relativity all show that time is not fixed
-              and can change.
-
-              However, time still behaves differently from normal spatial dimensions, and physics has not fully
-              explained its true nature yet. So, the idea of time as the <strong>Fourth Dimension</strong> is strongly
-              supported, but it is still one of the biggest mysteries in science.
-            </p>
-
-          </div>
-        </div>
-      </div>
-    </section>
-    <div class="divider"></div>
-
-
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 01 -->
-    <section id="newtonian">
-      <p class="section-label">Chapter 01</p>
-      <h2 class="section-title">Newtonian Mechanics</h2>
-      <p class="section-sub">Three theories. One mystery: the nature of time.
-      </p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">Connecting relativity</div>
-        <div class="content-block-title">Newton’s three fundamental theories</div>
-        <p>Physics began with Isaac Newton, who described the universe as a perfectly predictable machine. According to
-          him, space and time were absolute, motion followed fixed laws, and gravity acted as an invisible force between
-          objects. For centuries, his ideas successfully explained the motion of planets, falling objects, and almost
-          everything humans could observe. <br> <br>
-
-          But cracks slowly began to appear. Experiments involving light, electromagnetism, and extremely high speeds
-          revealed situations where Newton’s laws no longer worked perfectly. Scientists realized that time was not
-          constant for everyone, and space itself might not be fixed. <br> <br>
-
-          This led to Albert Einstein’s theory of relativity, where space and time merged into a single structure called
-          <strong>spacetime</strong>. Gravity was no longer just a force — it became the bending of spacetime itself.
-          Time could slow down, distances could change, and reality became far stranger than classical physics had
-          imagined. <br> <br>
-
-          From these discoveries emerged the idea that time may behave like a <strong>4th Dimension</strong>. Yet even
-          today, physics remains incomplete. Quantum mechanics and relativity still disagree about the true nature of
-          time, leaving the fourth dimension as one of the deepest mysteries in the universe. <br>
-        </p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 02 -->
-    <div class="divider"></div>
-    <section id="maxwell">
-      <p class="section-label">Chapter 02</p>
-      <h2 class="section-title">Maxwell Equation's</h2>
-      <p class="section-sub">The Bridge Between Newton and Relativity</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">1861 – 1865</div>
-        <div class="content-block-title">From Newton to Einstein</div>
-        <p>
-          After Isaac Newton explained motion and gravity, physics appeared complete. But in the 19th century, James
-          Clerk Maxwell changed everything by unifying electricity and magnetism through <strong>Maxwell’s
-            Equations</strong>. These equations revealed something shocking: light always travels at a constant speed,
-          no matter how fast the observer moves. <br><br>
-
-          This directly conflicted with Newtonian mechanics, where velocities should simply add together. According to
-          Newton’s view, the speed of light should change depending on motion. But Maxwell’s equations said otherwise,
-          creating one of the first major cracks in classical physics. <br><br>
-
-          Later, Albert Einstein solved this contradiction through <strong>Relativity</strong>. Instead of changing
-          Maxwell’s equations, he changed humanity’s understanding of space and time itself. To keep the speed of light
-          constant, space could contract, time could slow down, and simultaneity could break. Space and time merged into
-          <strong>spacetime</strong>, forming the foundation of the idea of the <strong>4th Dimension</strong>. <br><br>
-
-          <strong>In short:</strong> <br>
-
-          • Newton → Space and time are absolute <br>
-          • Maxwell → Light’s speed is always constant <br>
-          • Einstein → Therefore space and time themselves must change <br> <br>
-
-          This chain of ideas connected classical physics to relativity and the concept of <strong>4D
-            spacetime</strong>.
-
-        </p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 03 -->
-    <section id="michelson">
-      <p class="section-label">Chapter 03</p>
-      <h2 class="section-title">Michelson–Morley Experiment</h2>
-      <p class="section-sub">The Experiment That Shook Reality</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">1887</div>
-        <div class="content-block-title">THE ETHER CRISIS</div>
-        <p>In the late 1800s, scientists believed
-          that light needed a medium to travel through, similar to how sound moves through air. This invisible medium
-          was called the <strong>luminiferous ether</strong>. <br> <br>
-
-          To detect Earth’s motion through this ether, Albert A. Michelson and Edward Morley designed a highly precise
-          experiment. They expected that if Earth were moving through ether, then light traveling along Earth’s motion
-          and against it should move at different speeds, just like moving with or against a river current. <br><br>
-
-          They split a beam of light into two perpendicular directions and compared the time taken by each beam. <br>
-          <br>
-
-          But something unexpected happened: <br>
-
-          > No difference was detected. <br>
-
-          The speed of light remained exactly the same in every direction. <br> <br>
-
-          This result created a serious problem for <strong>Newtonian physics</strong>, because according to classical
-          mechanics, velocities should normally add together. A moving observer should measure different light speeds,
-          yet the experiment showed that light’s speed never changes. <br><br>
-
-          Later, Albert Einstein solved this contradiction through <strong>Special Relativity</strong>. Instead of
-          changing the behavior of light, he proposed that <strong>space and time themselves must change</strong>. To
-          preserve the constant speed of light, time could slow down, lengths could contract, and simultaneity could
-          become relative. <br><br>
-
-          This transformed space and time into a single structure called <strong>spacetime</strong>, forming the
-          foundation of the modern idea of the <strong>4th Dimension</strong>. <br><br>
-
-
-          <strong>In short: </strong> <br>
-
-          • Newton → Space and time are fixed <br>
-          • Michelson–Morley → Light’s speed never changes <br>
-          • Einstein → Therefore space and time must be flexible <br> <br>
-
-          This chain of discoveries became one of the foundations of <strong> modern relativity and 4D
-            spacetime.</strong>
-        </p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 04 -->
-    <section id="lorentz">
-      <p class="section-label">Chapter 04</p>
-      <h2 class="section-title">Lorentz transformation</h2>
-      <p class="section-sub">The Math That Quietly Predicted Relativity</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">SPACE AND TIME MERGE</div>
-        <div class="content-block-title">THE MATHEMATICS OF RELATIVITY</div>
-        <p>After the Michelson–Morley Experiment showed that the speed of light remains constant in every direction,
-          physicist Hendrik Lorentz developed mathematical equations to explain this strange behavior. <br><br>
-
-          These equations revealed something revolutionary: <br>
-
-          <strong>• time depends on space <br> </strong>
-          <strong>• space depends on time <br><br> </strong>
-
-          Space and time were no longer separate entities. <br>
-
-          Later, Albert Einstein realized these equations were not mathematical tricks, but the true structure of
-          reality itself. This became the foundation of <strong>Special Relativity</strong>. <br><br>
-
-          Soon after, Hermann Minkowski interpreted them as a single <strong>4D spacetime geometry</strong>, where three
-          coordinates describe space and the fourth describes time. <br><br>
-
-          <strong>In short:</strong> <br>
-
-          • Michelson–Morley → Absolute time failed <br>
-          • Lorentz → Space and time became mathematically connected <br>
-          • Einstein → That connection became physical reality <br>
-        </p>
-        <div class="formula">𝑥′=𝛾(𝑥−𝑣𝑡)</div> <br>
-        <div class="formula">𝑡′=𝛾(𝑡−𝑣𝑥/𝑐2)</div>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 05 -->
-    <section id="special">
-      <p class="section-label">Chapter 05</p>
-      <h2 class="section-title">Higher Dimensions</h2>
-      <p class="section-sub">What if four dimensions aren't enough? The mathematics of spaces we can't visualize.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">Beyond 4D</div>
-        <div class="content-block-title">Kaluza-Klein & Compact Dimensions</div>
-        <p>Explain the idea of extra spatial dimensions — how they might be compactified at scales too small to observe,
-          and why adding dimensions can actually unify forces.</p>
-      </div>
-      <div class="content-block">
-        <div class="content-block-eyebrow">Visualization</div>
-        <div class="content-block-title">The Tesseract & 4D Geometry</div>
-        <p>Describe how mathematicians think about 4D geometry, what a tesseract actually is, and the limits of our 3D
-          intuition when thinking about higher-dimensional spaces.</p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 06 -->
-    <section id="minkowski">
-      <p class="section-label">Chapter 06</p>
-      <h2 class="section-title">String Theory</h2>
-      <p class="section-sub">Ten or eleven dimensions, vibrating strings, and the most ambitious theory in physics.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">The Framework</div>
-        <div class="content-block-title">Strings & Extra Dimensions</div>
-        <p>Explain what string theory proposes — that fundamental particles are actually 1D vibrating strings, and that
-          the theory only works mathematically if spacetime has 10 or 11 dimensions.</p>
-      </div>
-      <div class="content-block">
-        <div class="content-block-eyebrow">M-Theory</div>
-        <div class="content-block-title">The 11th Dimension</div>
-        <p>Describe how the five versions of string theory were unified into M-theory, which requires an 11th dimension
-          and 2D membranes (branes) as the fundamental objects.</p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 07 -->
-    <section id="general">
-      <p class="section-label">Chapter 07</p>
-      <h2 class="section-title">Holographic Principle</h2>
-      <p class="section-sub">Could our 3D reality be encoded on a 2D surface? The most mind-bending idea in modern
-        physics.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">AdS/CFT</div>
-        <div class="content-block-title">A Universe as a Hologram</div>
-        <p>Explain the holographic principle — that all the information in a 3D volume can be encoded on its 2D
-          boundary. Describe Maldacena's AdS/CFT correspondence and why physicists take it seriously.</p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 08 -->
-    <section id="tensor">
-      <p class="section-label">Chapter 08</p>
-      <h2 class="section-title">The Unification Problem</h2>
-      <p class="section-sub">Two perfect theories. One reality. No overlap.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">The Core Conflict</div>
-        <div class="content-block-title">Why They Can't Both Be Right</div>
-        <p>Summarize the fundamental incompatibility between GR and QM — what happens when you apply both at once (black
-          hole singularities, the Big Bang), and why this is the biggest unsolved problem in physics.</p>
-      </div>
-      <div class="content-block">
-        <div class="content-block-eyebrow">Where We Are</div>
-        <div class="content-block-title">Loop Quantum Gravity & Beyond</div>
-        <p>Describe loop quantum gravity, spin foam models, and causal dynamical triangulations — approaches that try to
-          quantize spacetime itself rather than adding extra dimensions.</p>
-        <p>End with the honest conclusion: <strong>we don't know yet.</strong> And that's what makes it worth studying.
-        </p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 09 -->
-    <section id="quantum">
-      <p class="section-label">Chapter 09</p>
-      <h2 class="section-title">Quantum Mechanics Foundations</h2>
-      <p class="section-sub">The rules that govern the smallest scales of reality.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">Wave-Particle Duality</div>
-        <div class="content-block-title">The Double-Slit Experiment</div>
-        <p>Explain the foundations of quantum mechanics — the measurement problem, wave-particle duality, and how
-          quantum mechanics upended our classical intuitions about reality.</p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 10 -->
-    <section id="quantum-field">
-      <p class="section-label">Chapter 10</p>
-      <h2 class="section-title">Quantum Field Theory</h2>
-      <p class="section-sub">Particles as excitations of underlying quantum fields pervading all of spacetime.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">The Standard Model</div>
-        <div class="content-block-title">Fields All the Way Down</div>
-        <p>Describe quantum field theory — how it unifies special relativity with quantum mechanics, and how the
-          Standard Model of particle physics emerges from the mathematics of fields.</p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 11 -->
-    <section id="kaluza">
-      <p class="section-label">Chapter 11</p>
-      <h2 class="section-title">Kaluza–Klein Theory</h2>
-      <p class="section-sub">The original extra-dimension theory — unifying gravity and electromagnetism through a fifth
-        dimension.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">Five Dimensions</div>
-        <div class="content-block-title">Kaluza's Brilliant Insight</div>
-        <p>Explain how Kaluza and Klein showed that adding a compact fifth spatial dimension to general relativity
-          naturally produces Maxwell's equations — the first hint that extra dimensions could unify physics.</p>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <!-- CH 12 -->
-    <section id="string">
-      <p class="section-label">Chapter 12</p>
-      <h2 class="section-title">String Theory / M-Theory</h2>
-      <p class="section-sub">The most mathematically rich attempt at a theory of everything.</p>
-      <div class="content-block">
-        <div class="content-block-eyebrow">The Big Picture</div>
-        <div class="content-block-title">Vibrating Strings & Branes</div>
-        <p>Describe the complete landscape of string theory — how vibrating strings give rise to all particles and
-          forces, and how M-theory unifies the five consistent string theories into a single 11-dimensional framework.
-        </p>
-      </div>
-    </section>
-    <!-- --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-    <div class="divider"></div>
-
-    <!-- FOOTER -->
-    <footer>
-      <div class="footer-logo">4D</div>
-      <div class="footer-copy">© 2026 NotRachit</div>
-      <div class="footer-gh"><a href="https://github.com" target="_blank">GitHub ↗</a></div>
-    </footer>
-
-  </div><!-- /page -->
-
-  <button id="fs-btn" title="Fullscreen">⛶</button>
-
-  <script>
-    /* ── GALAXY STARFIELD ── */
-    (function () {
-      const canvas = document.getElementById('stars');
-      const ctx = canvas.getContext('2d');
-      let stars = [];
-
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-
-      function createStars(n) {
-        stars = [];
-        for (let i = 0; i < n; i++) {
-          const isBright = Math.random() < 0.1;
-          const isBlue = Math.random() < 0.4;
-          stars.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: isBright ? Math.random() * 1.6 + 0.7 : Math.random() * 0.8 + 0.1,
-            baseAlpha: isBright ? Math.random() * 0.6 + 0.4 : Math.random() * 0.4 + 0.15,
-            speed: Math.random() * 0.002 + 0.0008,
-            phase: Math.random() * Math.PI * 2,
-            vx: (Math.random() - 0.5) * 0.015,
-            vy: (Math.random() - 0.5) * 0.008,
-            hue: isBright ? (isBlue ? 'blue-bright' : 'white') : (isBlue ? 'blue' : Math.random() < 0.3 ? 'warm' : 'white')
-          });
-        }
-      }
-
-      function draw(t) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Galaxy core glow — blue/purple tones
-        const gc = ctx.createRadialGradient(
-          canvas.width * 0.65, canvas.height * 0.4, 0,
-          canvas.width * 0.65, canvas.height * 0.4, canvas.width * 0.55
-        );
-        gc.addColorStop(0, 'rgba(40,80,200,0.10)');
-        gc.addColorStop(0.4, 'rgba(30,60,160,0.05)');
-        gc.addColorStop(1, 'transparent');
-        ctx.fillStyle = gc;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Blue nebula top-right
-        const gn = ctx.createRadialGradient(
-          canvas.width * 0.85, canvas.height * 0.15, 0,
-          canvas.width * 0.85, canvas.height * 0.15, canvas.width * 0.30
-        );
-        gn.addColorStop(0, 'rgba(60,130,255,0.07)');
-        gn.addColorStop(1, 'transparent');
-        ctx.fillStyle = gn;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Stars
-        stars.forEach(s => {
-          s.x += s.vx; s.y += s.vy;
-          if (s.x < 0) s.x = canvas.width;
-          if (s.x > canvas.width) s.x = 0;
-          if (s.y < 0) s.y = canvas.height;
-          if (s.y > canvas.height) s.y = 0;
-
-          const alpha = s.baseAlpha * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-          let color;
-          if (s.hue === 'blue-bright') color = `rgba(137,207,255,${alpha})`;
-          else if (s.hue === 'blue') color = `rgba(100,170,255,${alpha})`;
-          else if (s.hue === 'warm') color = `rgba(255,240,200,${alpha})`;
-          else color = `rgba(235,230,255,${alpha})`;
-
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = color;
-          ctx.fill();
-
-          if (s.r > 1.1) {
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r * 2.8, 0, Math.PI * 2);
-            ctx.fillStyle = s.hue === 'warm'
-              ? `rgba(255,220,150,${alpha * 0.10})`
-              : `rgba(140,190,255,${alpha * 0.13})`;
-            ctx.fill();
-          }
-        });
-
-        requestAnimationFrame(draw);
-      }
-
-      resize();
-      createStars(320);
-      window.addEventListener('resize', () => { resize(); createStars(320); });
-      requestAnimationFrame(draw);
-    })();
-
-    /* ── SIDEBAR TOGGLE ── */
-    const sidebar = document.getElementById('sidebar');
-    const page = document.getElementById('page');
-    const toggle = document.getElementById('nav-toggle');
-    let isOpen = true;
-
-    toggle.addEventListener('click', () => {
-      isOpen = !isOpen;
-      sidebar.classList.toggle('closed', !isOpen);
-      page.classList.toggle('expanded', !isOpen);
-    });
-
-    /* ── ACTIVE LINK ON SCROLL ── */
-    const sideLinks = document.querySelectorAll('#sidebar-links a');
-    const sections = document.querySelectorAll('section[id]');
-
-    window.addEventListener('scroll', () => {
-      let current = '';
-      sections.forEach(s => { if (window.scrollY >= s.offsetTop - 140) current = s.id; });
-      sideLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
-    });
-
-    /* ── CLOSE ON MOBILE TAP ── */
-    sideLinks.forEach(a => {
-      a.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-          isOpen = false;
-          sidebar.classList.add('closed');
-          page.classList.add('expanded');
-        }
+/* ══════════════════════════════════════════════════
+   1. GALAXY STARFIELD
+══════════════════════════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('stars');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createStars(n) {
+    stars = [];
+    for (let i = 0; i < n; i++) {
+      const isBright = Math.random() < 0.1;
+      const isBlue = Math.random() < 0.4;
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: isBright ? Math.random() * 1.6 + 0.7 : Math.random() * 0.8 + 0.1,
+        baseAlpha: isBright ? Math.random() * 0.6 + 0.4 : Math.random() * 0.4 + 0.15,
+        speed: Math.random() * 0.002 + 0.0008,
+        phase: Math.random() * Math.PI * 2,
+        vx: (Math.random() - 0.5) * 0.015,
+        vy: (Math.random() - 0.5) * 0.008,
+        hue: isBright
+          ? (isBlue ? 'blue-bright' : 'white')
+          : (isBlue ? 'blue' : Math.random() < 0.3 ? 'warm' : 'white')
       });
-    });
+    }
+  }
 
-    document.getElementById('fs-btn').addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen();
-      } else {
-        document.exitFullscreen();
+  function draw(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const gc = ctx.createRadialGradient(
+      canvas.width * 0.65, canvas.height * 0.4, 0,
+      canvas.width * 0.65, canvas.height * 0.4, canvas.width * 0.55
+    );
+    gc.addColorStop(0, 'rgba(40,80,200,0.10)');
+    gc.addColorStop(0.4, 'rgba(30,60,160,0.05)');
+    gc.addColorStop(1, 'transparent');
+    ctx.fillStyle = gc;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    stars.forEach(s => {
+      s.x += s.vx;
+      s.y += s.vy;
+      if (s.x < 0) s.x = canvas.width;
+      if (s.x > canvas.width) s.x = 0;
+      if (s.y < 0) s.y = canvas.height;
+      if (s.y > canvas.height) s.y = 0;
+
+      const alpha = s.baseAlpha * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      let color;
+      if (s.hue === 'blue-bright') color = `rgba(137,207,255,${alpha})`;
+      else if (s.hue === 'blue') color = `rgba(100,170,255,${alpha})`;
+      else if (s.hue === 'warm') color = `rgba(255,240,200,${alpha})`;
+      else color = `rgba(235,230,255,${alpha})`;
+
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      if (s.r > 1.1) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = s.hue === 'warm'
+          ? `rgba(255,220,150,${alpha * 0.10})`
+          : `rgba(140,190,255,${alpha * 0.13})`;
+        ctx.fill();
       }
     });
-  </script>
 
-</body>
+    requestAnimationFrame(draw);
+  }
 
-</html>
+  resize();
+  createStars(280);
+  window.addEventListener('resize', () => {
+    resize();
+    createStars(280);
+  });
+  requestAnimationFrame(draw);
+})();
+
+/* ══════════════════════════════════════════════════
+   2. NAVIGATION, MOBILE SIDEBAR & PRESENTER MODE
+══════════════════════════════════════════════════ */
+(function () {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const page = document.getElementById('page');
+  const toggle = document.getElementById('nav-toggle');
+  const progressBar = document.getElementById('progress-bar');
+  const navIndicator = document.getElementById('nav-indicator');
+  const sideLinks = document.querySelectorAll('#sidebar-links a');
+  const sections = Array.from(document.querySelectorAll('section[id]'));
+
+  const isMobile = () => window.innerWidth <= 768;
+  let desktopOpen = true;
+  let mobileOpen = false;
+
+  function syncSidebar() {
+    if (isMobile()) {
+      sidebar.classList.remove('closed');
+      sidebar.classList.toggle('open', mobileOpen);
+      backdrop.classList.toggle('show', mobileOpen);
+      page.classList.remove('expanded');
+    } else {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('show');
+      sidebar.classList.toggle('closed', !desktopOpen);
+      page.classList.toggle('expanded', !desktopOpen);
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    if (isMobile()) mobileOpen = !mobileOpen;
+    else desktopOpen = !desktopOpen;
+    syncSidebar();
+  });
+
+  backdrop.addEventListener('click', () => {
+    mobileOpen = false;
+    syncSidebar();
+  });
+
+  sideLinks.forEach(a => {
+    a.addEventListener('click', () => {
+      if (isMobile()) {
+        mobileOpen = false;
+        syncSidebar();
+      }
+    });
+  });
+
+  window.addEventListener('resize', syncSidebar);
+  syncSidebar();
+
+  let currentIdx = -1;
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = docH > 0 ? `${(scrollTop / docH) * 100}%` : '0%';
+
+    let activeId = '';
+    currentIdx = -1;
+    sections.forEach((s, idx) => {
+      if (scrollTop >= s.offsetTop - 160) {
+        activeId = s.id;
+        currentIdx = idx;
+      }
+    });
+
+    sideLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+    });
+
+    navIndicator.textContent = currentIdx >= 0
+      ? (sections[currentIdx].dataset.title || 'The 4th Dimension')
+      : 'The 4th Dimension';
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  function jumpChapter(dir) {
+    let target = currentIdx + dir;
+    if (target < 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (target >= sections.length) target = sections.length - 1;
+    sections[target].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  const prevBtn = document.getElementById('prev-sec');
+  const nextBtn = document.getElementById('next-sec');
+  if (prevBtn) prevBtn.addEventListener('click', () => jumpChapter(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => jumpChapter(1));
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  const fsBtn = document.getElementById('fs-btn');
+  if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') jumpChapter(1);
+    else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') jumpChapter(-1);
+    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+  });
+
+  // Scroll Reveal Observer
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.06 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+})();
+
+/* ══════════════════════════════════════════════════
+   3. DIAGRAM A: INTERACTIVE LIGHT CLOCK (CH 05)
+══════════════════════════════════════════════════ */
+(function () {
+  const c = document.getElementById('light-clock-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const slider = document.getElementById('vel-slider');
+  const velReadout = document.getElementById('vel-readout');
+  const gammaReadout = document.getElementById('gamma-readout');
+
+  const W = c.width, H = c.height;
+  const topY = 68, botY = 232, h = botY - topY;
+  const baseSpeed = 2.6;
+
+  let vFrac = slider ? parseFloat(slider.value) : 0.72;
+  let distS = 0;
+  let distM = 0;
+
+  function updateReadouts() {
+    const gamma = 1 / Math.sqrt(1 - vFrac * vFrac);
+    if (velReadout) velReadout.textContent = `${vFrac.toFixed(2)}c`;
+    if (gammaReadout) gammaReadout.textContent = `γ = ${gamma.toFixed(2)}× slower`;
+  }
+
+  if (slider) {
+    slider.addEventListener('input', () => {
+      vFrac = parseFloat(slider.value);
+      updateReadouts();
+    });
+  }
+  updateReadouts();
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060614';
+    ctx.fillRect(0, 0, W, H);
+
+    const gamma = 1 / Math.sqrt(1 - vFrac * vFrac);
+    distS += baseSpeed;
+    distM += baseSpeed / gamma;
+
+    // Divider
+    ctx.strokeStyle = 'rgba(106,186,255,0.18)';
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.moveTo(132, 22);
+    ctx.lineTo(132, H - 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // LEFT: Stationary Clock
+    const sx = 66;
+    const cycleS = distS % (h * 2);
+    const pyS = cycleS <= h ? botY - cycleS : topY + (cycleS - h);
+
+    ctx.fillStyle = '#89cfff';
+    ctx.font = '600 10px Poppins, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('AT REST (0.00c)', sx, 36);
+
+    ctx.fillStyle = '#6abaff';
+    ctx.fillRect(sx - 26, topY - 4, 52, 4);
+    ctx.fillRect(sx - 26, botY, 52, 4);
+
+    ctx.strokeStyle = 'rgba(245,197,24,0.3)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx, topY); ctx.lineTo(sx, botY); ctx.stroke();
+
+    const gs = ctx.createRadialGradient(sx, pyS, 0, sx, pyS, 14);
+    gs.addColorStop(0, 'rgba(245,197,24,0.9)');
+    gs.addColorStop(1, 'transparent');
+    ctx.fillStyle = gs;
+    ctx.beginPath(); ctx.arc(sx, pyS, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5c518';
+    ctx.beginPath(); ctx.arc(sx, pyS, 5.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#a0aac8';
+    ctx.font = '500 11px Poppins, sans-serif';
+    ctx.fillText(`Ticks: ${Math.floor(distS / h)}`, sx, 270);
+
+    // RIGHT: Moving Clock
+    const cycleM = distM % (h * 2);
+    const fracM = cycleM / (h * 2);
+    const span = 185 * vFrac;
+    const midX = 266;
+    const mxStart = midX - span / 2;
+    const mxEnd = midX + span / 2;
+    const mx = mxStart + fracM * span;
+    const pyM = cycleM <= h ? botY - cycleM : topY + (cycleM - h);
+
+    ctx.fillStyle = '#89cfff';
+    ctx.font = '600 10px Poppins, sans-serif';
+    ctx.fillText(`MOVING CLOCK (${vFrac.toFixed(2)}c)`, midX, 36);
+
+    // Diagonal light path
+    ctx.strokeStyle = 'rgba(245,197,24,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(mxStart, botY);
+    ctx.lineTo(midX, topY);
+    ctx.lineTo(mxEnd, botY);
+    ctx.stroke();
+
+    // Moving mirrors
+    ctx.fillStyle = '#9b7fff';
+    ctx.fillRect(mx - 24, topY - 4, 48, 4);
+    ctx.fillRect(mx - 24, botY, 48, 4);
+
+    // Photon M
+    const gm = ctx.createRadialGradient(mx, pyM, 0, mx, pyM, 14);
+    gm.addColorStop(0, 'rgba(245,197,24,0.9)');
+    gm.addColorStop(1, 'transparent');
+    ctx.fillStyle = gm;
+    ctx.beginPath(); ctx.arc(mx, pyM, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5c518';
+    ctx.beginPath(); ctx.arc(mx, pyM, 5.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = vFrac > 0.05 ? '#f5c518' : '#a0aac8';
+    ctx.font = '500 11px Poppins, sans-serif';
+    ctx.fillText(`Ticks: ${Math.floor(distM / h)}`, midX, 270);
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════
+   4. DIAGRAM B: MINKOWSKI LIGHT CONE (CH 06)
+══════════════════════════════════════════════════ */
+(function () {
+  const c = document.getElementById('light-cone-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const cx = W / 2, cy = H / 2 + 6;
+  let f = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060614';
+    ctx.fillRect(0, 0, W, H);
+
+    // Present hypersurface plane
+    ctx.fillStyle = 'rgba(106,186,255,0.08)';
+    ctx.strokeStyle = 'rgba(106,186,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 140, cy + 16);
+    ctx.lineTo(cx - 60, cy - 22);
+    ctx.lineTo(cx + 140, cy - 16);
+    ctx.lineTo(cx + 60, cy + 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const coneH = 112, coneR = 96;
+
+    // Future cone fill
+    const fg = ctx.createLinearGradient(cx, cy, cx, cy - coneH);
+    fg.addColorStop(0, 'rgba(245,197,24,0.28)');
+    fg.addColorStop(1, 'rgba(106,186,255,0.06)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx - coneR, cy - coneH);
+    ctx.ellipse(cx, cy - coneH, coneR, 22, 0, Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fill();
+
+    // Past cone fill
+    const pg = ctx.createLinearGradient(cx, cy, cx, cy + coneH);
+    pg.addColorStop(0, 'rgba(155,127,255,0.24)');
+    pg.addColorStop(1, 'rgba(155,127,255,0.05)');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx - coneR, cy + coneH);
+    ctx.ellipse(cx, cy + coneH, coneR, 22, 0, Math.PI, 0, false);
+    ctx.closePath();
+    ctx.fill();
+
+    // 45-degree light boundaries
+    ctx.strokeStyle = '#f5c518';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - coneR, cy - coneH); ctx.lineTo(cx + coneR, cy + coneH);
+    ctx.moveTo(cx + coneR, cy - coneH); ctx.lineTo(cx - coneR, cy + coneH);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(245,197,24,0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(cx, cy - coneH, coneR, 22, 0, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(155,127,255,0.45)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + coneH, coneR, 22, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // Time axis
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + coneH + 26);
+    ctx.lineTo(cx, cy - coneH - 30);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Expanding light pulse ring
+    const pulse = (f * 0.012) % 1;
+    const py = cy - pulse * coneH;
+    const pr = pulse * coneR;
+    ctx.strokeStyle = `rgba(245,197,24,${(1 - pulse) * 0.85})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(cx, py, pr, pr * 0.23, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Observer worldline inside cone
+    ctx.strokeStyle = '#6abaff';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let y = coneH; y >= -coneH; y -= 4) {
+      const wob = Math.sin(y * 0.04 + f * 0.03) * (Math.abs(y) * 0.22);
+      if (y === coneH) ctx.moveTo(cx + wob, cy + y);
+      else ctx.lineTo(cx + wob, cy + y);
+    }
+    ctx.stroke();
+
+    // Present origin dot
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    // Labels
+    ctx.font = '600 10px Poppins, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#89cfff'; ctx.fillText('FUTURE LIGHT CONE', cx, 24);
+    ctx.fillStyle = '#b9a6ff'; ctx.fillText('PAST LIGHT CONE', cx, H - 12);
+    ctx.fillStyle = '#ffffff'; ctx.fillText('NOW', cx + 24, cy + 4);
+    ctx.fillStyle = 'rgba(255,91,110,0.88)';
+    ctx.fillText('ELSEWHERE', 52, cy - 28);
+    ctx.fillText('(unreachable)', 52, cy - 14);
+
+    f++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════
+   5. DIAGRAM C: SPACETIME GRAVITY WELL (CH 07)
+══════════════════════════════════════════════════ */
+(function () {
+  const c = document.getElementById('gravity-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  let f = 0;
+
+  function proj(x, y, z) {
+    return {
+      sx: W / 2 + (x - y) * 0.85,
+      sy: H / 2 - 22 + (x + y) * 0.42 + z
+    };
+  }
+
+  function wellDepth(x, y) {
+    const d = Math.hypot(x, y);
+    return 112 * Math.exp(-(d * d) / 4200);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060614';
+    ctx.fillRect(0, 0, W, H);
+
+    const N = 12, span = 140, step = (span * 2) / N;
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= N; i++) {
+      const v = -span + i * step;
+      ctx.strokeStyle = 'rgba(106,186,255,0.28)';
+
+      ctx.beginPath();
+      for (let j = 0; j <= 36; j++) {
+        const u = -span + (j / 36) * span * 2;
+        const p = proj(u, v, wellDepth(u, v));
+        if (j === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let j = 0; j <= 36; j++) {
+        const u = -span + (j / 36) * span * 2;
+        const p = proj(v, u, wellDepth(v, u));
+        if (j === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+    }
+
+    // Bent light ray passing near gravity well
+    ctx.strokeStyle = 'rgba(245,197,24,0.85)';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    for (let j = 0; j <= 40; j++) {
+      const u = -span + (j / 40) * span * 2;
+      const bend = -48 + 26 * Math.exp(-(u * u) / 4800);
+      const p = proj(u, bend, wellDepth(u, bend) - 4);
+      if (j === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+
+    // Central star inside well
+    const starP = proj(0, 0, 56);
+    const sg = ctx.createRadialGradient(starP.sx, starP.sy, 4, starP.sx, starP.sy, 38);
+    sg.addColorStop(0, '#fff4b8');
+    sg.addColorStop(0.35, 'rgba(245,197,24,0.85)');
+    sg.addColorStop(1, 'transparent');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(starP.sx, starP.sy, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5c518';
+    ctx.beginPath(); ctx.arc(starP.sx, starP.sy, 15, 0, Math.PI * 2); ctx.fill();
+
+    // Orbiting planet on geodesic
+    const ang = f * 0.024;
+    const orbR = 88;
+    const ox = Math.cos(ang) * orbR;
+    const oy = Math.sin(ang) * orbR;
+    const pp = proj(ox, oy, wellDepth(ox, oy) - 5);
+
+    ctx.fillStyle = '#6abaff';
+    ctx.beginPath(); ctx.arc(pp.sx, pp.sy, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(137,207,255,0.6)';
+    ctx.beginPath(); ctx.arc(pp.sx, pp.sy, 11, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.font = '600 10px Poppins, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f5c518'; ctx.fillText('● Bent Light Ray', 14, 24);
+    ctx.fillStyle = '#89cfff'; ctx.fillText('● Geodesic Orbit', 14, 42);
+
+    f++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════
+   6. DIAGRAM D: DOUBLE-SLIT QUANTUM WAVE (CH 09)
+══════════════════════════════════════════════════ */
+(function () {
+  const c = document.getElementById('quantum-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  let f = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060614';
+    ctx.fillRect(0, 0, W, H);
+
+    const wallX = 95, screenX = 335;
+    const slit1Y = H / 2 - 36, slit2Y = H / 2 + 36;
+
+    // Incoming plane wave
+    ctx.strokeStyle = 'rgba(106,186,255,0.35)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 6; i++) {
+      const x = (f * 1.1 + i * 18) % wallX;
+      ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, H - 28); ctx.stroke();
+    }
+
+    // Interference ripples from both slits
+    for (let r = 0; r < 14; r++) {
+      const rad = (f * 1.1 + r * 20) % 260;
+      const alpha = Math.max(0, 1 - rad / 260) * 0.55;
+
+      ctx.strokeStyle = `rgba(106,186,255,${alpha})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(wallX, slit1Y, rad, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+
+      ctx.strokeStyle = `rgba(155,127,255,${alpha})`;
+      ctx.beginPath(); ctx.arc(wallX, slit2Y, rad, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    }
+
+    // Mask behind detector screen
+    ctx.fillStyle = '#060614';
+    ctx.fillRect(screenX, 0, W - screenX, H);
+
+    // Double-slit barrier
+    ctx.fillStyle = '#1e2c52';
+    ctx.fillRect(wallX - 4, 20, 8, slit1Y - 30);
+    ctx.fillRect(wallX - 4, slit1Y + 10, 8, (slit2Y - 10) - (slit1Y + 10));
+    ctx.fillRect(wallX - 4, slit2Y + 10, 8, H - 20 - (slit2Y + 10));
+
+    // Detector screen + probability bands
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath(); ctx.moveTo(screenX, 20); ctx.lineTo(screenX, H - 20); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.strokeStyle = '#f5c518';
+    ctx.lineWidth = 2;
+    for (let y = 24; y <= H - 24; y += 2) {
+      const d1 = Math.hypot(screenX - wallX, y - slit1Y);
+      const d2 = Math.hypot(screenX - wallX, y - slit2Y);
+      const phase = ((d1 - d2) / 20) * Math.PI * 2;
+      const env = Math.exp(-Math.pow((y - H / 2) / 95, 2));
+      const intensity = Math.pow(Math.cos(phase / 2), 2) * env;
+
+      ctx.fillStyle = `rgba(245,197,24,${intensity * 0.9})`;
+      ctx.fillRect(screenX - 2, y, 5, 2);
+
+      const gx = screenX + 8 + intensity * 42;
+      if (y === 24) ctx.moveTo(gx, y);
+      else ctx.lineTo(gx, y);
+    }
+    ctx.stroke();
+
+    ctx.font = '600 9.5px Poppins, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#89cfff'; ctx.fillText('2 SLITS', wallX - 20, 14);
+    ctx.fillStyle = '#f5c518'; ctx.fillText('PROBABILITY', screenX - 10, 14);
+
+    f++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════
+   7. DIAGRAM E: 4D TESSERACT PROJECTION (CH 11)
+══════════════════════════════════════════════════ */
+(function () {
+  const c = document.getElementById('tesseract-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  let a = 0;
+
+  const verts = [];
+  for (let i = 0; i < 16; i++) {
+    verts.push([
+      (i & 1) ? 1 : -1,
+      (i & 2) ? 1 : -1,
+      (i & 4) ? 1 : -1,
+      (i & 8) ? 1 : -1
+    ]);
+  }
+
+  const edges = [];
+  for (let i = 0; i < 16; i++) {
+    for (let j = i + 1; j < 16; j++) {
+      const diff = i ^ j;
+      if (diff && (diff & (diff - 1)) === 0) edges.push([i, j]);
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060614';
+    ctx.fillRect(0, 0, W, H);
+
+    const cosA = Math.cos(a), sinA = Math.sin(a);
+    const cosB = Math.cos(a * 0.65), sinB = Math.sin(a * 0.65);
+
+    const projected = verts.map(([x, y, z, w]) => {
+      // Rotate through 4th-dimensional XW plane
+      const x1 = x * cosA - w * sinA;
+      const w1 = x * sinA + w * cosA;
+      // Rotate YZ plane
+      const y1 = y * cosB - z * sinB;
+      const z1 = y * sinB + z * cosB;
+      // Tilt XZ plane
+      const x2 = x1 * Math.cos(0.45) - z1 * Math.sin(0.45);
+      const z2 = x1 * Math.sin(0.45) + z1 * Math.cos(0.45);
+
+      const d4 = 2.8 / (3.4 - w1);
+      const x3 = x2 * d4, y3 = y1 * d4, z3 = z2 * d4;
+
+      const d3 = 220 / (3.8 - z3);
+      return { sx: W / 2 + x3 * d3, sy: H / 2 + y3 * d3, w: w1 };
+    });
+
+    edges.forEach(([i, j]) => {
+      const p1 = projected[i], p2 = projected[j];
+      const avgW = (p1.w + p2.w) / 2;
+      const isOuter = avgW > 0;
+      ctx.strokeStyle = isOuter
+        ? `rgba(106,186,255,${0.45 + avgW * 0.4})`
+        : `rgba(155,127,255,${0.32 + (avgW + 1) * 0.25})`;
+      ctx.lineWidth = isOuter ? 1.9 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy);
+      ctx.lineTo(p2.sx, p2.sy);
+      ctx.stroke();
+    });
+
+    projected.forEach(p => {
+      const r = p.w > 0 ? 3.5 : 2.3;
+      ctx.fillStyle = p.w > 0 ? '#f5c518' : '#89cfff';
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    a += 0.014;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
