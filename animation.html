@@ -1,21 +1,58 @@
-<canvas id="c" width="500" height="500" style="display:block;margin:auto;border-radius:24px;border:3px solid #5ba4f5;box-shadow:0 0 0 6px #1a3a6e, #5ba4f5;background:#111;"></canvas>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2D Flatland Analogy</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    padding: 10px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 485px;
+    height: auto;
+    border-radius: 24px;
+    border: 2.5px solid #5ba4f5;
+    box-shadow: 0 0 0 5px #1a3a6e, 0 0 28px rgba(91, 164, 245, 0.35);
+    background: #08081a;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="500" height="500"></canvas>
+
 <script>
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const W = 500, H = 500;
-const cx = W/2, cy = H/2;
+const cx = W / 2, cy = H / 2 + 8;
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
-  ctx.moveTo(x+r, y);
-  ctx.lineTo(x+w-r, y);
-  ctx.arcTo(x+w, y, x+w, y+r, r);
-  ctx.lineTo(x+w, y+h-r);
-  ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
-  ctx.lineTo(x+r, y+h);
-  ctx.arcTo(x, y+h, x, y+h-r, r);
-  ctx.lineTo(x, y+r);
-  ctx.arcTo(x, y, x+r, y, r);
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
   ctx.closePath();
 }
 
@@ -24,12 +61,12 @@ function drawArrowhead(x, y, dir, color) {
   ctx.beginPath();
   if (dir === 'up') {
     ctx.moveTo(x, y);
-    ctx.lineTo(x-5, y+10);
-    ctx.lineTo(x+5, y+10);
+    ctx.lineTo(x - 5, y + 10);
+    ctx.lineTo(x + 5, y + 10);
   } else {
     ctx.moveTo(x, y);
-    ctx.lineTo(x-10, y-5);
-    ctx.lineTo(x-10, y+5);
+    ctx.lineTo(x - 10, y - 5);
+    ctx.lineTo(x - 10, y + 5);
   }
   ctx.closePath();
   ctx.fill();
@@ -40,134 +77,209 @@ function drawMan(x, groundY, color) {
   ctx.fillStyle = color;
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
-  const headR = 15;
-  const headY = groundY - 60;
+  const headR = 14;
+  const headY = groundY - 58;
+
+  // Head
   ctx.beginPath();
-  ctx.arc(x, headY, headR, 0, Math.PI*2);
+  ctx.arc(x, headY, headR, 0, Math.PI * 2);
   ctx.fill();
+
+  // Body
   ctx.beginPath();
   ctx.moveTo(x, headY + headR);
   ctx.lineTo(x, headY + headR + 22);
   ctx.stroke();
+
+  // Arms
   ctx.beginPath();
   ctx.moveTo(x, headY + headR + 7);
-  ctx.lineTo(x - 22, headY + headR + 20);
+  ctx.lineTo(x - 20, headY + headR + 19);
   ctx.stroke();
+
   ctx.beginPath();
   ctx.moveTo(x, headY + headR + 7);
-  ctx.lineTo(x + 22, headY + headR + 20);
+  ctx.lineTo(x + 20, headY + headR + 19);
   ctx.stroke();
+
+  // Symmetrical Legs
   ctx.beginPath();
   ctx.moveTo(x, headY + headR + 22);
-  ctx.lineTo(x - 16, groundY);
+  ctx.lineTo(x - 15, groundY);
   ctx.stroke();
+
   ctx.beginPath();
-  ctx.moveTo(x, headY + headR + 24);
-  ctx.lineTo(x + 16, groundY);
+  ctx.moveTo(x, headY + headR + 22);
+  ctx.lineTo(x + 15, groundY);
   ctx.stroke();
 }
 
-const ease = p => p < 0.5 ? 2*p*p : -1+(4-2*p)*p;
+const ease = p => p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
 
-const manX = cx - 60;
+const manX = cx - 64;
 const groundY = cy;
-
-const boxW = 50, boxH = 50;
-
-const baseX = manX + 130;
-const baseY = groundY - 50/2;
+const boxW = 48, boxH = 48;
+const baseX = manX + 132;
+const baseY = groundY - boxH / 2;
 
 const SEQ = [
-  { dur: 30,  dx: 0,   dy: 0   }, // rest at origin
-  { dur: 70,  dx: 0,   dy: -65 }, // go up
-  { dur: 50,  dx: 0,   dy: 0   }, // return
-  { dur: 20,  dx: 0,   dy: 0   }, // rest
-  { dur: 70,  dx: 65,  dy: 0   }, // go right
-  { dur: 50,  dx: 0,   dy: 0   }, // return
-  { dur: 20,  dx: 0,   dy: 0   }, // rest
-  { dur: 70,  dx: -65, dy: 0   }, // go left
-  { dur: 50,  dx: 0,   dy: 0   }, // return
-  { dur: 20,  dx: 0,   dy: 0   }, // rest
-  { dur: 70,  dx: 0,   dy: 55  }, // go down (limited by axis)
-  { dur: 50,  dx: 0,   dy: 0   }, // return
-  { dur: 20,  dx: 0,   dy: 0   }, // rest
+  { dur: 30, dx: 0,   dy: 0,   label: 'AT REST (2D PLANE)' },
+  { dur: 70, dx: 0,   dy: -65, label: 'MOVING UP (+Y)' },
+  { dur: 50, dx: 0,   dy: 0,   label: 'RETURNING' },
+  { dur: 20, dx: 0,   dy: 0,   label: 'AT REST (2D PLANE)' },
+  { dur: 70, dx: 65,  dy: 0,   label: 'MOVING RIGHT (+X)' },
+  { dur: 50, dx: 0,   dy: 0,   label: 'RETURNING' },
+  { dur: 20, dx: 0,   dy: 0,   label: 'AT REST (2D PLANE)' },
+  { dur: 70, dx: -65, dy: 0,   label: 'MOVING LEFT (-X)' },
+  { dur: 50, dx: 0,   dy: 0,   label: 'RETURNING' },
+  { dur: 20, dx: 0,   dy: 0,   label: 'AT REST (2D PLANE)' },
+  { dur: 70, dx: 0,   dy: 55,  label: 'MOVING DOWN (-Y)' },
+  { dur: 50, dx: 0,   dy: 0,   label: 'RETURNING' },
+  { dur: 20, dx: 0,   dy: 0,   label: 'AT REST (2D PLANE)' },
 ];
 
-const totalDur = SEQ.reduce((s,x)=>s+x.dur, 0);
-
-let cumulative = [];
+const totalDur = SEQ.reduce((s, x) => s + x.dur, 0);
+const cumulative = [];
 let acc = 0;
-for (let s of SEQ) { cumulative.push(acc); acc += s.dur; }
+for (const s of SEQ) {
+  cumulative.push(acc);
+  acc += s.dur;
+}
 
-function getBoxOffset(frame) {
+function getBoxState(frame) {
   const f = frame % totalDur;
   let seg = SEQ.length - 1;
   for (let i = 0; i < SEQ.length; i++) {
-    if (f < cumulative[i] + SEQ[i].dur) { seg = i; break; }
+    if (f < cumulative[i] + SEQ[i].dur) {
+      seg = i;
+      break;
+    }
   }
   const s = SEQ[seg];
   const localF = f - cumulative[seg];
   const p = ease(localF / s.dur);
-  
-  let prevDx = 0, prevDy = 0;
-  if (seg > 0) {
-    const ps = SEQ[seg-1];
-    prevDx = ps.dx; prevDy = ps.dy;
-  }
+  const prevDx = seg > 0 ? SEQ[seg - 1].dx : 0;
+  const prevDy = seg > 0 ? SEQ[seg - 1].dy : 0;
 
-  const dx = prevDx + (s.dx - prevDx) * p;
-  const dy = prevDy + (s.dy - prevDy) * p;
-  return { dx, dy };
+  return {
+    dx: prevDx + (s.dx - prevDx) * p,
+    dy: prevDy + (s.dy - prevDy) * p,
+    label: s.label
+  };
 }
 
 let frame = 0;
 function loop() {
   ctx.clearRect(0, 0, W, H);
 
-  ctx.fillStyle = '#111';
+  // Background
+  ctx.fillStyle = '#08081a';
   roundRect(ctx, 0, 0, W, H, 24);
   ctx.fill();
 
-  const axisColor = 'rgba(255,255,255,0.9)';
+  // Subtle 2D grid
+  ctx.strokeStyle = 'rgba(106, 186, 255, 0.06)';
+  ctx.lineWidth = 1;
+  for (let gx = 40; gx < W; gx += 35) {
+    ctx.beginPath(); ctx.moveTo(gx, 52); ctx.lineTo(gx, H - 52); ctx.stroke();
+  }
+  for (let gy = 55; gy < H - 45; gy += 35) {
+    ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 40, gy); ctx.stroke();
+  }
+
+  // Top bar labels
+  ctx.fillStyle = '#89cfff';
+  ctx.font = '600 11px Poppins, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('2D FLATLAND — X & Y ONLY', 26, 34);
+
+  // Z-axis locked pill
+  ctx.fillStyle = 'rgba(255, 91, 110, 0.14)';
+  ctx.strokeStyle = 'rgba(255, 91, 110, 0.5)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, W - 156, 17, 132, 24, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ff7b8a';
+  ctx.font = '600 10px Poppins, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Z-AXIS: UNKNOWN', W - 90, 33);
+
+  // Axes
+  const axisColor = 'rgba(255, 255, 255, 0.85)';
   ctx.strokeStyle = axisColor;
   ctx.lineWidth = 2;
 
   ctx.beginPath();
-  ctx.moveTo(60, cy);
-  ctx.lineTo(W-60, cy);
+  ctx.moveTo(55, cy);
+  ctx.lineTo(W - 55, cy);
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(cx, 60);
-  ctx.lineTo(cx, H-60);
+  ctx.moveTo(cx, 66);
+  ctx.lineTo(cx, H - 62);
   ctx.stroke();
 
-  drawArrowhead(cx, 60, 'up', axisColor);
-  drawArrowhead(W-60, cy, 'right', axisColor);
+  drawArrowhead(cx, 66, 'up', axisColor);
+  drawArrowhead(W - 55, cy, 'right', axisColor);
 
-  ctx.fillStyle = axisColor;
-  ctx.font = '13px sans-serif';
-  ctx.fillText('Y', cx+8, 74);
-  ctx.fillText('X', W-55, cy-8);
+  ctx.fillStyle = '#f5c518';
+  ctx.font = '600 13px Poppins, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('+Y', cx + 10, 80);
+  ctx.fillText('+X', W - 54, cy - 10);
 
+  // Observer
   drawMan(manX, groundY, axisColor);
+  ctx.fillStyle = 'rgba(208, 216, 240, 0.65)';
+  ctx.font = '500 10px Poppins, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('2D Being', manX, groundY + 18);
 
-  const { dx, dy } = getBoxOffset(frame);
+  // Moving box
+  const { dx, dy, label } = getBoxState(frame);
   const bx = baseX + dx;
   const by = baseY + dy;
 
-  const glowAlpha = 0.22 + 0.08 * Math.sin(frame * 0.09);
+  // Dashed guide line from origin position to box
   ctx.save();
-  ctx.shadowColor = `rgba(91,164,245,${glowAlpha})`;
-  ctx.shadowBlur = 16;
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-  ctx.lineWidth = 2;
-  roundRect(ctx, bx - boxW/2, by - boxH/2, boxW, boxH, 5);
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(106, 186, 255, 0.3)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.lineTo(bx, by);
   ctx.stroke();
   ctx.restore();
+
+  // Glowing box
+  const glowAlpha = 0.35 + 0.15 * Math.sin(frame * 0.09);
+  ctx.save();
+  ctx.shadowColor = `rgba(91, 164, 245, ${glowAlpha})`;
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = 'rgba(106, 186, 255, 0.1)';
+  ctx.strokeStyle = '#89cfff';
+  ctx.lineWidth = 2.2;
+  roundRect(ctx, bx - boxW / 2, by - boxH / 2, boxW, boxH, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Bottom status bar
+  ctx.fillStyle = '#f5c518';
+  ctx.font = '600 10.5px Poppins, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, W / 2, H - 32);
+
+  ctx.fillStyle = 'rgba(160, 170, 200, 0.72)';
+  ctx.font = '400 10.5px Poppins, sans-serif';
+  ctx.fillText('Just like 2D beings cannot imagine Z, we cannot picture W.', W / 2, H - 14);
 
   frame++;
   requestAnimationFrame(loop);
 }
 loop();
 </script>
+</body>
+</html>
