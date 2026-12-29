@@ -1,719 +1,919 @@
-/* ══════════════════════════════════════════════════
-   1. GALAXY STARFIELD
-══════════════════════════════════════════════════ */
-(function () {
-  const canvas = document.getElementById('stars');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let stars = [];
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-
-  function createStars(n) {
-    stars = [];
-    for (let i = 0; i < n; i++) {
-      const isBright = Math.random() < 0.1;
-      const isBlue = Math.random() < 0.4;
-      stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: isBright ? Math.random() * 1.6 + 0.7 : Math.random() * 0.8 + 0.1,
-        baseAlpha: isBright ? Math.random() * 0.6 + 0.4 : Math.random() * 0.4 + 0.15,
-        speed: Math.random() * 0.002 + 0.0008,
-        phase: Math.random() * Math.PI * 2,
-        vx: (Math.random() - 0.5) * 0.015,
-        vy: (Math.random() - 0.5) * 0.008,
-        hue: isBright
-          ? (isBlue ? 'blue-bright' : 'white')
-          : (isBlue ? 'blue' : Math.random() < 0.3 ? 'warm' : 'white')
-      });
-    }
-  }
-
-  function draw(t) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const gc = ctx.createRadialGradient(
-      canvas.width * 0.65, canvas.height * 0.4, 0,
-      canvas.width * 0.65, canvas.height * 0.4, canvas.width * 0.55
-    );
-    gc.addColorStop(0, 'rgba(40,80,200,0.10)');
-    gc.addColorStop(0.4, 'rgba(30,60,160,0.05)');
-    gc.addColorStop(1, 'transparent');
-    ctx.fillStyle = gc;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    stars.forEach(s => {
-      s.x += s.vx;
-      s.y += s.vy;
-      if (s.x < 0) s.x = canvas.width;
-      if (s.x > canvas.width) s.x = 0;
-      if (s.y < 0) s.y = canvas.height;
-      if (s.y > canvas.height) s.y = 0;
-
-      const alpha = s.baseAlpha * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-      let color;
-      if (s.hue === 'blue-bright') color = `rgba(137,207,255,${alpha})`;
-      else if (s.hue === 'blue') color = `rgba(100,170,255,${alpha})`;
-      else if (s.hue === 'warm') color = `rgba(255,240,200,${alpha})`;
-      else color = `rgba(235,230,255,${alpha})`;
-
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-
-      if (s.r > 1.1) {
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = s.hue === 'warm'
-          ? `rgba(255,220,150,${alpha * 0.10})`
-          : `rgba(140,190,255,${alpha * 0.13})`;
-        ctx.fill();
-      }
-    });
-
-    requestAnimationFrame(draw);
-  }
-
-  resize();
-  createStars(280);
-  window.addEventListener('resize', () => {
-    resize();
-    createStars(280);
-  });
-  requestAnimationFrame(draw);
-})();
-
-/* ══════════════════════════════════════════════════
-   2. NAVIGATION, MOBILE SIDEBAR & PRESENTER MODE
-══════════════════════════════════════════════════ */
-(function () {
-  const sidebar = document.getElementById('sidebar');
-  const backdrop = document.getElementById('sidebar-backdrop');
-  const page = document.getElementById('page');
-  const toggle = document.getElementById('nav-toggle');
-  const progressBar = document.getElementById('progress-bar');
-  const navIndicator = document.getElementById('nav-indicator');
-  const sideLinks = document.querySelectorAll('#sidebar-links a');
-  const sections = Array.from(document.querySelectorAll('section[id]'));
-
-  const isMobile = () => window.innerWidth <= 768;
-  let desktopOpen = true;
-  let mobileOpen = false;
-
-  function syncSidebar() {
-    if (isMobile()) {
-      sidebar.classList.remove('closed');
-      sidebar.classList.toggle('open', mobileOpen);
-      backdrop.classList.toggle('show', mobileOpen);
-      page.classList.remove('expanded');
-    } else {
-      sidebar.classList.remove('open');
-      backdrop.classList.remove('show');
-      sidebar.classList.toggle('closed', !desktopOpen);
-      page.classList.toggle('expanded', !desktopOpen);
-    }
-  }
-
-  toggle.addEventListener('click', () => {
-    if (isMobile()) mobileOpen = !mobileOpen;
-    else desktopOpen = !desktopOpen;
-    syncSidebar();
-  });
-
-  backdrop.addEventListener('click', () => {
-    mobileOpen = false;
-    syncSidebar();
-  });
-
-  sideLinks.forEach(a => {
-    a.addEventListener('click', () => {
-      if (isMobile()) {
-        mobileOpen = false;
-        syncSidebar();
-      }
-    });
-  });
-
-  window.addEventListener('resize', syncSidebar);
-  syncSidebar();
-
-  let currentIdx = -1;
-  function onScroll() {
-    const scrollTop = window.scrollY;
-    const docH = document.documentElement.scrollHeight - window.innerHeight;
-    progressBar.style.width = docH > 0 ? `${(scrollTop / docH) * 100}%` : '0%';
-
-    let activeId = '';
-    currentIdx = -1;
-    sections.forEach((s, idx) => {
-      if (scrollTop >= s.offsetTop - 160) {
-        activeId = s.id;
-        currentIdx = idx;
-      }
-    });
-
-    sideLinks.forEach(a => {
-      a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
-    });
-
-    navIndicator.textContent = currentIdx >= 0
-      ? (sections[currentIdx].dataset.title || 'The 4th Dimension')
-      : 'The 4th Dimension';
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  function jumpChapter(dir) {
-    let target = currentIdx + dir;
-    if (target < 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    if (target >= sections.length) target = sections.length - 1;
-    sections[target].scrollIntoView({ behavior: 'smooth' });
-  }
-
-  const prevBtn = document.getElementById('prev-sec');
-  const nextBtn = document.getElementById('next-sec');
-  if (prevBtn) prevBtn.addEventListener('click', () => jumpChapter(-1));
-  if (nextBtn) nextBtn.addEventListener('click', () => jumpChapter(1));
-
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-    else document.exitFullscreen();
-  }
-  const fsBtn = document.getElementById('fs-btn');
-  if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
-
-  window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') jumpChapter(1);
-    else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') jumpChapter(-1);
-    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
-  });
-
-  // Scroll Reveal Observer
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) e.target.classList.add('visible');
-    });
-  }, { threshold: 0.06 });
-
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-})();
-
-/* ══════════════════════════════════════════════════
-   3. DIAGRAM A: INTERACTIVE LIGHT CLOCK (CH 05)
-══════════════════════════════════════════════════ */
-(function () {
-  const c = document.getElementById('light-clock-canvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  const slider = document.getElementById('vel-slider');
-  const velReadout = document.getElementById('vel-readout');
-  const gammaReadout = document.getElementById('gamma-readout');
-
-  const W = c.width, H = c.height;
-  const topY = 68, botY = 232, h = botY - topY;
-  const baseSpeed = 2.6;
-
-  let vFrac = slider ? parseFloat(slider.value) : 0.72;
-  let distS = 0;
-  let distM = 0;
-
-  function updateReadouts() {
-    const gamma = 1 / Math.sqrt(1 - vFrac * vFrac);
-    if (velReadout) velReadout.textContent = `${vFrac.toFixed(2)}c`;
-    if (gammaReadout) gammaReadout.textContent = `γ = ${gamma.toFixed(2)}× slower`;
-  }
-
-  if (slider) {
-    slider.addEventListener('input', () => {
-      vFrac = parseFloat(slider.value);
-      updateReadouts();
-    });
-  }
-  updateReadouts();
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#060614';
-    ctx.fillRect(0, 0, W, H);
-
-    const gamma = 1 / Math.sqrt(1 - vFrac * vFrac);
-    distS += baseSpeed;
-    distM += baseSpeed / gamma;
-
-    // Divider
-    ctx.strokeStyle = 'rgba(106,186,255,0.18)';
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.moveTo(132, 22);
-    ctx.lineTo(132, H - 18);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // LEFT: Stationary Clock
-    const sx = 66;
-    const cycleS = distS % (h * 2);
-    const pyS = cycleS <= h ? botY - cycleS : topY + (cycleS - h);
-
-    ctx.fillStyle = '#89cfff';
-    ctx.font = '600 10px Poppins, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('AT REST (0.00c)', sx, 36);
-
-    ctx.fillStyle = '#6abaff';
-    ctx.fillRect(sx - 26, topY - 4, 52, 4);
-    ctx.fillRect(sx - 26, botY, 52, 4);
-
-    ctx.strokeStyle = 'rgba(245,197,24,0.3)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(sx, topY); ctx.lineTo(sx, botY); ctx.stroke();
-
-    const gs = ctx.createRadialGradient(sx, pyS, 0, sx, pyS, 14);
-    gs.addColorStop(0, 'rgba(245,197,24,0.9)');
-    gs.addColorStop(1, 'transparent');
-    ctx.fillStyle = gs;
-    ctx.beginPath(); ctx.arc(sx, pyS, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f5c518';
-    ctx.beginPath(); ctx.arc(sx, pyS, 5.2, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#a0aac8';
-    ctx.font = '500 11px Poppins, sans-serif';
-    ctx.fillText(`Ticks: ${Math.floor(distS / h)}`, sx, 270);
-
-    // RIGHT: Moving Clock
-    const cycleM = distM % (h * 2);
-    const fracM = cycleM / (h * 2);
-    const span = 185 * vFrac;
-    const midX = 266;
-    const mxStart = midX - span / 2;
-    const mxEnd = midX + span / 2;
-    const mx = mxStart + fracM * span;
-    const pyM = cycleM <= h ? botY - cycleM : topY + (cycleM - h);
-
-    ctx.fillStyle = '#89cfff';
-    ctx.font = '600 10px Poppins, sans-serif';
-    ctx.fillText(`MOVING CLOCK (${vFrac.toFixed(2)}c)`, midX, 36);
-
-    // Diagonal light path
-    ctx.strokeStyle = 'rgba(245,197,24,0.35)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(mxStart, botY);
-    ctx.lineTo(midX, topY);
-    ctx.lineTo(mxEnd, botY);
-    ctx.stroke();
-
-    // Moving mirrors
-    ctx.fillStyle = '#9b7fff';
-    ctx.fillRect(mx - 24, topY - 4, 48, 4);
-    ctx.fillRect(mx - 24, botY, 48, 4);
-
-    // Photon M
-    const gm = ctx.createRadialGradient(mx, pyM, 0, mx, pyM, 14);
-    gm.addColorStop(0, 'rgba(245,197,24,0.9)');
-    gm.addColorStop(1, 'transparent');
-    ctx.fillStyle = gm;
-    ctx.beginPath(); ctx.arc(mx, pyM, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f5c518';
-    ctx.beginPath(); ctx.arc(mx, pyM, 5.2, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = vFrac > 0.05 ? '#f5c518' : '#a0aac8';
-    ctx.font = '500 11px Poppins, sans-serif';
-    ctx.fillText(`Ticks: ${Math.floor(distM / h)}`, midX, 270);
-
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ══════════════════════════════════════════════════
-   4. DIAGRAM B: MINKOWSKI LIGHT CONE (CH 06)
-══════════════════════════════════════════════════ */
-(function () {
-  const c = document.getElementById('light-cone-canvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  const W = c.width, H = c.height;
-  const cx = W / 2, cy = H / 2 + 6;
-  let f = 0;
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#060614';
-    ctx.fillRect(0, 0, W, H);
-
-    // Present hypersurface plane
-    ctx.fillStyle = 'rgba(106,186,255,0.08)';
-    ctx.strokeStyle = 'rgba(106,186,255,0.35)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - 140, cy + 16);
-    ctx.lineTo(cx - 60, cy - 22);
-    ctx.lineTo(cx + 140, cy - 16);
-    ctx.lineTo(cx + 60, cy + 22);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    const coneH = 112, coneR = 96;
-
-    // Future cone fill
-    const fg = ctx.createLinearGradient(cx, cy, cx, cy - coneH);
-    fg.addColorStop(0, 'rgba(245,197,24,0.28)');
-    fg.addColorStop(1, 'rgba(106,186,255,0.06)');
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx - coneR, cy - coneH);
-    ctx.ellipse(cx, cy - coneH, coneR, 22, 0, Math.PI, 0, true);
-    ctx.closePath();
-    ctx.fill();
-
-    // Past cone fill
-    const pg = ctx.createLinearGradient(cx, cy, cx, cy + coneH);
-    pg.addColorStop(0, 'rgba(155,127,255,0.24)');
-    pg.addColorStop(1, 'rgba(155,127,255,0.05)');
-    ctx.fillStyle = pg;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx - coneR, cy + coneH);
-    ctx.ellipse(cx, cy + coneH, coneR, 22, 0, Math.PI, 0, false);
-    ctx.closePath();
-    ctx.fill();
-
-    // 45-degree light boundaries
-    ctx.strokeStyle = '#f5c518';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(cx - coneR, cy - coneH); ctx.lineTo(cx + coneR, cy + coneH);
-    ctx.moveTo(cx + coneR, cy - coneH); ctx.lineTo(cx - coneR, cy + coneH);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(245,197,24,0.5)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.ellipse(cx, cy - coneH, coneR, 22, 0, 0, Math.PI * 2); ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(155,127,255,0.45)';
-    ctx.beginPath(); ctx.ellipse(cx, cy + coneH, coneR, 22, 0, 0, Math.PI * 2); ctx.stroke();
-
-    // Time axis
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + coneH + 26);
-    ctx.lineTo(cx, cy - coneH - 30);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Expanding light pulse ring
-    const pulse = (f * 0.012) % 1;
-    const py = cy - pulse * coneH;
-    const pr = pulse * coneR;
-    ctx.strokeStyle = `rgba(245,197,24,${(1 - pulse) * 0.85})`;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.ellipse(cx, py, pr, pr * 0.23, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Observer worldline inside cone
-    ctx.strokeStyle = '#6abaff';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let y = coneH; y >= -coneH; y -= 4) {
-      const wob = Math.sin(y * 0.04 + f * 0.03) * (Math.abs(y) * 0.22);
-      if (y === coneH) ctx.moveTo(cx + wob, cy + y);
-      else ctx.lineTo(cx + wob, cy + y);
-    }
-    ctx.stroke();
-
-    // Present origin dot
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
-
-    // Labels
-    ctx.font = '600 10px Poppins, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#89cfff'; ctx.fillText('FUTURE LIGHT CONE', cx, 24);
-    ctx.fillStyle = '#b9a6ff'; ctx.fillText('PAST LIGHT CONE', cx, H - 12);
-    ctx.fillStyle = '#ffffff'; ctx.fillText('NOW', cx + 24, cy + 4);
-    ctx.fillStyle = 'rgba(255,91,110,0.88)';
-    ctx.fillText('ELSEWHERE', 52, cy - 28);
-    ctx.fillText('(unreachable)', 52, cy - 14);
-
-    f++;
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ══════════════════════════════════════════════════
-   5. DIAGRAM C: SPACETIME GRAVITY WELL (CH 07)
-══════════════════════════════════════════════════ */
-(function () {
-  const c = document.getElementById('gravity-canvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  const W = c.width, H = c.height;
-  let f = 0;
-
-  function proj(x, y, z) {
-    return {
-      sx: W / 2 + (x - y) * 0.85,
-      sy: H / 2 - 22 + (x + y) * 0.42 + z
-    };
-  }
-
-  function wellDepth(x, y) {
-    const d = Math.hypot(x, y);
-    return 112 * Math.exp(-(d * d) / 4200);
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#060614';
-    ctx.fillRect(0, 0, W, H);
-
-    const N = 12, span = 140, step = (span * 2) / N;
-    ctx.lineWidth = 1;
-
-    for (let i = 0; i <= N; i++) {
-      const v = -span + i * step;
-      ctx.strokeStyle = 'rgba(106,186,255,0.28)';
-
-      ctx.beginPath();
-      for (let j = 0; j <= 36; j++) {
-        const u = -span + (j / 36) * span * 2;
-        const p = proj(u, v, wellDepth(u, v));
-        if (j === 0) ctx.moveTo(p.sx, p.sy);
-        else ctx.lineTo(p.sx, p.sy);
-      }
-      ctx.stroke();
-
-      ctx.beginPath();
-      for (let j = 0; j <= 36; j++) {
-        const u = -span + (j / 36) * span * 2;
-        const p = proj(v, u, wellDepth(v, u));
-        if (j === 0) ctx.moveTo(p.sx, p.sy);
-        else ctx.lineTo(p.sx, p.sy);
-      }
-      ctx.stroke();
-    }
-
-    // Bent light ray passing near gravity well
-    ctx.strokeStyle = 'rgba(245,197,24,0.85)';
-    ctx.lineWidth = 1.9;
-    ctx.beginPath();
-    for (let j = 0; j <= 40; j++) {
-      const u = -span + (j / 40) * span * 2;
-      const bend = -48 + 26 * Math.exp(-(u * u) / 4800);
-      const p = proj(u, bend, wellDepth(u, bend) - 4);
-      if (j === 0) ctx.moveTo(p.sx, p.sy);
-      else ctx.lineTo(p.sx, p.sy);
-    }
-    ctx.stroke();
-
-    // Central star inside well
-    const starP = proj(0, 0, 56);
-    const sg = ctx.createRadialGradient(starP.sx, starP.sy, 4, starP.sx, starP.sy, 38);
-    sg.addColorStop(0, '#fff4b8');
-    sg.addColorStop(0.35, 'rgba(245,197,24,0.85)');
-    sg.addColorStop(1, 'transparent');
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.arc(starP.sx, starP.sy, 38, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f5c518';
-    ctx.beginPath(); ctx.arc(starP.sx, starP.sy, 15, 0, Math.PI * 2); ctx.fill();
-
-    // Orbiting planet on geodesic
-    const ang = f * 0.024;
-    const orbR = 88;
-    const ox = Math.cos(ang) * orbR;
-    const oy = Math.sin(ang) * orbR;
-    const pp = proj(ox, oy, wellDepth(ox, oy) - 5);
-
-    ctx.fillStyle = '#6abaff';
-    ctx.beginPath(); ctx.arc(pp.sx, pp.sy, 6.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(137,207,255,0.6)';
-    ctx.beginPath(); ctx.arc(pp.sx, pp.sy, 11, 0, Math.PI * 2); ctx.stroke();
-
-    ctx.font = '600 10px Poppins, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#f5c518'; ctx.fillText('● Bent Light Ray', 14, 24);
-    ctx.fillStyle = '#89cfff'; ctx.fillText('● Geodesic Orbit', 14, 42);
-
-    f++;
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ══════════════════════════════════════════════════
-   6. DIAGRAM D: DOUBLE-SLIT QUANTUM WAVE (CH 09)
-══════════════════════════════════════════════════ */
-(function () {
-  const c = document.getElementById('quantum-canvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  const W = c.width, H = c.height;
-  let f = 0;
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#060614';
-    ctx.fillRect(0, 0, W, H);
-
-    const wallX = 95, screenX = 335;
-    const slit1Y = H / 2 - 36, slit2Y = H / 2 + 36;
-
-    // Incoming plane wave
-    ctx.strokeStyle = 'rgba(106,186,255,0.35)';
-    ctx.lineWidth = 1.6;
-    for (let i = 0; i < 6; i++) {
-      const x = (f * 1.1 + i * 18) % wallX;
-      ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, H - 28); ctx.stroke();
-    }
-
-    // Interference ripples from both slits
-    for (let r = 0; r < 14; r++) {
-      const rad = (f * 1.1 + r * 20) % 260;
-      const alpha = Math.max(0, 1 - rad / 260) * 0.55;
-
-      ctx.strokeStyle = `rgba(106,186,255,${alpha})`;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(wallX, slit1Y, rad, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-
-      ctx.strokeStyle = `rgba(155,127,255,${alpha})`;
-      ctx.beginPath(); ctx.arc(wallX, slit2Y, rad, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-    }
-
-    // Mask behind detector screen
-    ctx.fillStyle = '#060614';
-    ctx.fillRect(screenX, 0, W - screenX, H);
-
-    // Double-slit barrier
-    ctx.fillStyle = '#1e2c52';
-    ctx.fillRect(wallX - 4, 20, 8, slit1Y - 30);
-    ctx.fillRect(wallX - 4, slit1Y + 10, 8, (slit2Y - 10) - (slit1Y + 10));
-    ctx.fillRect(wallX - 4, slit2Y + 10, 8, H - 20 - (slit2Y + 10));
-
-    // Detector screen + probability bands
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-    ctx.beginPath(); ctx.moveTo(screenX, 20); ctx.lineTo(screenX, H - 20); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.strokeStyle = '#f5c518';
-    ctx.lineWidth = 2;
-    for (let y = 24; y <= H - 24; y += 2) {
-      const d1 = Math.hypot(screenX - wallX, y - slit1Y);
-      const d2 = Math.hypot(screenX - wallX, y - slit2Y);
-      const phase = ((d1 - d2) / 20) * Math.PI * 2;
-      const env = Math.exp(-Math.pow((y - H / 2) / 95, 2));
-      const intensity = Math.pow(Math.cos(phase / 2), 2) * env;
-
-      ctx.fillStyle = `rgba(245,197,24,${intensity * 0.9})`;
-      ctx.fillRect(screenX - 2, y, 5, 2);
-
-      const gx = screenX + 8 + intensity * 42;
-      if (y === 24) ctx.moveTo(gx, y);
-      else ctx.lineTo(gx, y);
-    }
-    ctx.stroke();
-
-    ctx.font = '600 9.5px Poppins, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#89cfff'; ctx.fillText('2 SLITS', wallX - 20, 14);
-    ctx.fillStyle = '#f5c518'; ctx.fillText('PROBABILITY', screenX - 10, 14);
-
-    f++;
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ══════════════════════════════════════════════════
-   7. DIAGRAM E: 4D TESSERACT PROJECTION (CH 11)
-══════════════════════════════════════════════════ */
-(function () {
-  const c = document.getElementById('tesseract-canvas');
-  if (!c) return;
-  const ctx = c.getContext('2d');
-  const W = c.width, H = c.height;
-  let a = 0;
-
-  const verts = [];
-  for (let i = 0; i < 16; i++) {
-    verts.push([
-      (i & 1) ? 1 : -1,
-      (i & 2) ? 1 : -1,
-      (i & 4) ? 1 : -1,
-      (i & 8) ? 1 : -1
-    ]);
-  }
-
-  const edges = [];
-  for (let i = 0; i < 16; i++) {
-    for (let j = i + 1; j < 16; j++) {
-      const diff = i ^ j;
-      if (diff && (diff & (diff - 1)) === 0) edges.push([i, j]);
-    }
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#060614';
-    ctx.fillRect(0, 0, W, H);
-
-    const cosA = Math.cos(a), sinA = Math.sin(a);
-    const cosB = Math.cos(a * 0.65), sinB = Math.sin(a * 0.65);
-
-    const projected = verts.map(([x, y, z, w]) => {
-      // Rotate through 4th-dimensional XW plane
-      const x1 = x * cosA - w * sinA;
-      const w1 = x * sinA + w * cosA;
-      // Rotate YZ plane
-      const y1 = y * cosB - z * sinB;
-      const z1 = y * sinB + z * cosB;
-      // Tilt XZ plane
-      const x2 = x1 * Math.cos(0.45) - z1 * Math.sin(0.45);
-      const z2 = x1 * Math.sin(0.45) + z1 * Math.cos(0.45);
-
-      const d4 = 2.8 / (3.4 - w1);
-      const x3 = x2 * d4, y3 = y1 * d4, z3 = z2 * d4;
-
-      const d3 = 220 / (3.8 - z3);
-      return { sx: W / 2 + x3 * d3, sy: H / 2 + y3 * d3, w: w1 };
-    });
-
-    edges.forEach(([i, j]) => {
-      const p1 = projected[i], p2 = projected[j];
-      const avgW = (p1.w + p2.w) / 2;
-      const isOuter = avgW > 0;
-      ctx.strokeStyle = isOuter
-        ? `rgba(106,186,255,${0.45 + avgW * 0.4})`
-        : `rgba(155,127,255,${0.32 + (avgW + 1) * 0.25})`;
-      ctx.lineWidth = isOuter ? 1.9 : 1.1;
-      ctx.beginPath();
-      ctx.moveTo(p1.sx, p1.sy);
-      ctx.lineTo(p2.sx, p2.sy);
-      ctx.stroke();
-    });
-
-    projected.forEach(p => {
-      const r = p.w > 0 ? 3.5 : 2.3;
-      ctx.fillStyle = p.w > 0 ? '#f5c518' : '#89cfff';
-      ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
-    });
-
-    a += 0.014;
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
+<!-- 
+git add .
+git commit -m "upgrade 4D thesis site"
+git push 
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 4th Dimension</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Bebas+Neue&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/webp" href="https://i.postimg.cc/dtmkgtVL/Screenshot-2026-05-19-195615.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <canvas id="stars"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="orb orb-5"></div>
+
+  <div id="progress-bar"></div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a href="#top" class="sidebar-logo">4D</a>
+      <div class="sidebar-tagline">/ NotRachit</div>
+    </div>
+    <div class="sidebar-section-label">Contents</div>
+    <ul class="sidebar-links" id="sidebar-links">
+      <li><a href="#begin">Is 4D Real !?</a></li>
+      <li><a href="#time">4th Dimension as Time ?</a></li>
+      <li><a href="#newtonian">01 · Newtonian Mechanics</a></li>
+      <li><a href="#maxwell">02 · Maxwell's Equations</a></li>
+      <li><a href="#michelson">03 · Michelson–Morley</a></li>
+      <li><a href="#lorentz">04 · Lorentz Transformations</a></li>
+      <li><a href="#special">05 · Special Relativity</a></li>
+      <li><a href="#minkowski">06 · Minkowski Spacetime</a></li>
+      <li><a href="#general">07 · General Relativity</a></li>
+      <li><a href="#tensor">08 · Tensor Mathematics</a></li>
+      <li><a href="#quantum">09 · Quantum Foundations</a></li>
+      <li><a href="#quantum-field">10 · Quantum Field Theory</a></li>
+      <li><a href="#kaluza">11 · Kaluza–Klein Theory</a></li>
+      <li><a href="#string">12 · String & M-Theory</a></li>
+      <li><a href="#unification" class="highlight-link">★ The Unsolved Mystery</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
+      <div class="key-hint">Slides: <kbd>←</kbd> <kbd>→</kbd> · Fullscreen: <kbd>F</kbd></div>
+    </div>
+  </aside>
+
+  <!-- TOP NAV -->
+  <nav>
+    <div class="nav-left">
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+      <span class="nav-chapter-indicator" id="nav-indicator">The 4th Dimension</span>
+    </div>
+    <div class="nav-controls">
+      <button class="nav-pill-btn" id="prev-sec" title="Previous Chapter (←)">← Prev</button>
+      <button class="nav-pill-btn" id="next-sec" title="Next Chapter (→)">Next →</button>
+    </div>
+  </nav>
+
+  <!-- PAGE -->
+  <div class="page" id="page">
+
+    <!-- HERO -->
+    <div class="hero" id="top">
+      <div class="hero-ghost" aria-hidden="true">4D</div>
+      <p class="hero-eyebrow">Personal Thesis · Physics · 2nd Year</p>
+      <h1 class="hero-title">
+        The
+        <span class="accent">4th Dimension</span>
+      </h1>
+      <p class="hero-subtitle">Special Relativity · General Relativity · Quantum</p>
+      <p class="hero-desc">
+        A personal thesis exploring the fourth dimension through special relativity, general relativity, and quantum
+        mechanics — and why the universe's two greatest theories still refuse to agree.
+      </p>
+      <div class="hero-actions">
+        <a href="#begin" class="btn-primary">Start Reading</a>
+        <a href="#unification" class="btn-ghost">The Big Problem</a>
+      </div>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div> Scroll to explore
+      </div>
+    </div>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-item">Special Relativity<span>—</span></span>
+        <span class="ticker-item">E = mc²<span>—</span></span>
+        <span class="ticker-item">General Relativity<span>—</span></span>
+        <span class="ticker-item">Spacetime Curvature<span>—</span></span>
+        <span class="ticker-item">Quantum Mechanics<span>—</span></span>
+        <span class="ticker-item">4th Dimension<span>—</span></span>
+        <span class="ticker-item">Lorentz Transform<span>—</span></span>
+        <span class="ticker-item">Wave Function<span>—</span></span>
+        <span class="ticker-item">String Theory<span>—</span></span>
+        <span class="ticker-item">Holographic Principle<span>—</span></span>
+        <span class="ticker-item">Special Relativity<span>—</span></span>
+        <span class="ticker-item">E = mc²<span>—</span></span>
+        <span class="ticker-item">General Relativity<span>—</span></span>
+        <span class="ticker-item">Spacetime Curvature<span>—</span></span>
+        <span class="ticker-item">Quantum Mechanics<span>—</span></span>
+        <span class="ticker-item">4th Dimension<span>—</span></span>
+        <span class="ticker-item">Lorentz Transform<span>—</span></span>
+        <span class="ticker-item">Wave Function<span>—</span></span>
+        <span class="ticker-item">String Theory<span>—</span></span>
+        <span class="ticker-item">Holographic Principle<span>—</span></span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ═══ SECTION: IS 4D REAL ═══ -->
+    <section id="begin" class="reveal" data-title="Is 4D Real ?">
+      <p class="section-label">Reality</p>
+      <h2 class="section-title">Is 4D Even Real ?</h2>
+      <p class="section-sub glitch" data-text="A journey beyond the visible universe...">A journey beyond the visible
+        universe...</p>
+
+      <div class="split-layout wide-visual">
+        <div class="content-block">
+          <div class="content-block-eyebrow">Elaborating why 4D is possible</div>
+          <div class="content-block-title">4D Logic</div>
+          <p>If we want to understand whether the <strong>4th Dimension</strong> could actually exist, we can use a
+            simple <strong>2D Analogy</strong>. Imagine living in a <strong>Two-Dimensional World</strong>. In that
+            world, objects could only move left-right and up-down, but not forward-backward in the way we understand
+            from a higher dimension. The beings living there would never even imagine another direction because, for
+            them, only a <strong>2D World</strong> exists. They would have no concept of an additional dimension
+            perpendicular to their world, which we would describe as the <strong>z-axis</strong>.</p>
+          <p>Similarly, we live in a <strong>3D World</strong>, so there could also be a <strong>4th Dimension</strong>,
+            then a <strong>5th Dimension</strong>, and so on. Humans may not be able to truly visualize these
+            <strong>Higher Dimensions</strong> because our brains are designed to interpret only three spatial axes:
+            <strong>x, y, and z</strong>. Just as a <strong>3D Being</strong> could explain to a
+            <strong>2D Being</strong> that there exists another perpendicular direction called the
+            <strong>z-axis</strong>, a hypothetical <strong>4D Being</strong> could tell us that there is another axis
+            perpendicular to <strong>x, y, and z</strong> — which we can call the <strong>w-axis</strong>.
+          </p>
+          <p>This analogy helps us understand that the existence of the <strong>4th Dimension</strong>, and even
+            <strong>Higher Dimensions</strong>, is logically possible even if we cannot directly imagine them.
+          </p>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="iframe-wrap">
+            <iframe src="animation.html" height="515" title="2D Flatland Analogy"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ SECTION: 4TH DIMENSION AS TIME ═══ -->
+    <section id="time" class="reveal" data-title="4th Dimension as Time ?">
+      <p class="section-label">Hypothesis</p>
+      <h2 class="section-title">4th Dimension as Time ?</h2>
+      <p class="section-sub">What if time itself is the Fourth Dimension?</p>
+
+      <!-- PART 1: SCIENTIFIC EVIDENCE -->
+      <div class="split-layout" style="margin-bottom: 4rem;">
+        <div class="content-block">
+          <p>Whether time can truly be considered the <strong>4th Dimension</strong> is a topic that sparks deep debate.
+            However, physics gives us real experiments and strong logical clues showing how deeply time is woven into
+            space.</p>
+
+          <p>To begin, let us look at the <strong>Special Theory of Relativity</strong> proposed by Albert Einstein to
+            explain the connection between space and time.</p>
+
+          <div class="quote-box">
+            “The faster you move through space, the slower you move through time — and vice versa.”
+            <span>Core Principle of Special Relativity</span>
+          </div>
+
+          <div class="content-block-title" style="margin-top: 2rem;">Scientific Evidence for Time as the 4th Dimension</div>
+
+          <div class="evidence-list">
+            <div class="evidence-card">
+              <div class="evidence-num">01 · GPS Satellites</div>
+              <p>While using <strong>Google Maps</strong>, GPS satellites orbiting roughly <strong>20,000 km above
+                  Earth</strong> experience weaker gravity, making their clocks tick slightly faster. At the same time,
+                their high orbital speed slows their clocks down due to <strong>time dilation</strong>. Engineers
+                continuously correct for both relativistic effects—without these corrections, GPS locations would drift
+                by several kilometers every day. This is everyday proof that <strong>time dilation is real</strong>.</p>
+            </div>
+
+            <div class="evidence-card">
+              <div class="evidence-num">02 · The Muon Experiment</div>
+              <p>Muons are tiny <strong>subatomic particles</strong> created when cosmic rays collide with Earth’s upper
+                atmosphere, about <strong>10–15 km above the surface</strong>. With a tiny lifespan of 2.2 microseconds,
+                they should only travel around <strong>600 meters</strong> before decaying and never reach the ground.
+                Yet detectors catch them at sea level constantly. Travelling near the <strong>speed of light</strong>
+                stretches their internal clock enough for them to survive the entire journey down to Earth.</p>
+            </div>
+
+            <div class="evidence-card">
+              <div class="evidence-num">03 · Hafele–Keating Experiment (1971)</div>
+              <p>In <strong>1971</strong>, physicists Joseph Hafele and Richard Keating placed ultra-precise
+                <strong>atomic clocks</strong> on commercial airplanes and flew them around Earth while an identical
+                clock stayed on the ground. Faster motion slowed time and weaker gravity sped it up—and after landing,
+                the measured nanosecond differences matched Einstein’s predictions directly.
+              </p>
+            </div>
+
+            <div class="evidence-card">
+              <div class="evidence-num">04 · Black Hole Shadows (M87* & Sagittarius A*)</div>
+              <p>In <strong>2019</strong>, the Event Horizon Telescope captured the first image of a
+                <strong>black hole</strong> in Messier 87, followed in <strong>2022</strong> by our own galaxy’s central
+                black hole, <strong>Sagittarius A*</strong>. Near a black hole, gravity is so extreme that
+                <strong>spacetime bends</strong> and time slows dramatically—forcing light into a glowing ring around a
+                dark shadow, matching Einstein’s equations with remarkable accuracy.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="media-frame">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxptuJRcOu49g3fs4KPFLh0AZdKcamykQF_g&s"
+              alt="GPS Satellite orbiting Earth" />
+            <div class="media-caption"><strong>GPS Network:</strong> Relativity isn't just chalkboard theory—your
+              phone's navigation depends on correcting time dilation every microsecond.</div>
+          </div>
+
+          <div class="media-frame">
+            <img src="https://cdn.eso.org/images/large/eso2208-eht-mwb.jpg"
+              alt="Sagittarius A* Black Hole Shadow by Event Horizon Telescope" />
+            <div class="media-caption"><strong>Sagittarius A*:</strong> The shadow of our Milky Way’s supermassive black
+              hole, where extreme curvature bends light and slows time.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 2: COUNTER ARGUMENTS -->
+      <div class="split-layout">
+        <div class="content-block">
+          <div class="content-block-title">Arguments Against Time as a Spatial 4th Dimension</div>
+
+          <div class="evidence-list">
+            <div class="evidence-card counter">
+              <div class="evidence-num">Counter 01 · The Minus Sign in Spacetime</div>
+              <p>In normal geometry, distance is <strong>d² = x² + y² + z²</strong>. When physicists merged time with
+                space so the <strong>speed of light</strong> stays constant for every observer, the interval became
+                <strong>s² = x² + y² + z² − c²t²</strong>. That minus sign proves time enters geometry differently from
+                ordinary spatial axes.
+              </p>
+            </div>
+
+            <div class="evidence-card counter">
+              <div class="evidence-num">Counter 02 · No Freedom of Movement</div>
+              <p>Along <strong>X, Y, and Z</strong>, you can walk forward, step backward, or stand still. In
+                <strong>time</strong>, we only move one way—toward the future. Because we cannot pause or reverse
+                direction, many thinkers argue time behaves more like an irreversible flow than a normal spatial
+                dimension.
+              </p>
+            </div>
+
+            <div class="evidence-card counter">
+              <div class="evidence-num">Counter 03 · The Timeless Quantum Paradox</div>
+              <p><strong>General Relativity</strong> treats time as a flexible part of spacetime that gravity can bend.
+                <strong>Quantum Mechanics</strong> treats time as a rigid background clock that never changes. When
+                physicists tried merging both in the <strong>Wheeler–DeWitt Equation</strong>, time vanished from the
+                equation completely—hinting that at the deepest level, the universe may be <strong>timeless</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="quote-box" style="margin-top: 2rem;">
+            Experiments strongly prove time is woven into 4D spacetime—yet its one-way arrow and clash with quantum
+            physics keep its true nature one of science’s deepest mysteries.
+            <span>Section Conclusion</span>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="iframe-wrap bordered" style="max-width: 425px;">
+            <iframe src="space_vs_time_axes.html" height="710" title="Space vs Time Axes Comparison"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 01 ═══ -->
+    <section id="newtonian" class="reveal" data-title="Ch 01 · Newtonian Mechanics">
+      <p class="section-label">Chapter 01</p>
+      <h2 class="section-title">Newtonian Mechanics</h2>
+      <p class="section-sub">Three laws. One clockwork universe. One hidden assumption about time.</p>
+      <div class="content-block">
+        <div class="content-block-eyebrow">1687 · Connecting Relativity</div>
+        <div class="content-block-title">Newton’s Clockwork Universe</div>
+        <p>Physics began with Isaac Newton, who described the universe as a perfectly predictable machine. According to
+          him, <strong>space and time were absolute</strong>, motion followed fixed laws, and gravity acted as an
+          invisible force between objects. For centuries, his ideas explained planetary orbits, falling objects, and
+          almost everything humans could observe.</p>
+        <p>But cracks slowly began to appear. Experiments involving light, electromagnetism, and extremely high speeds
+          revealed situations where Newton’s laws no longer worked perfectly. Scientists realized that time was not
+          constant for everyone, and space itself might not be fixed.</p>
+        <p>This led to Albert Einstein’s relativity, where space and time merged into a single structure called
+          <strong>spacetime</strong>—launching the journey toward the <strong>4th Dimension</strong>.
+        </p>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>Space →</strong> Rigid, unchanging 3D stage</li>
+            <li><strong>Time →</strong> One universal clock ticking identically everywhere</li>
+            <li><strong>The Crack →</strong> Breaks down once light and near-light speeds enter the picture</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 02 ═══ -->
+    <section id="maxwell" class="reveal" data-title="Ch 02 · Maxwell's Equations">
+      <p class="section-label">Chapter 02</p>
+      <h2 class="section-title">Maxwell's Equations</h2>
+      <p class="section-sub">The Bridge Between Newton and Relativity</p>
+      <div class="content-block">
+        <div class="content-block-eyebrow">1861 – 1865</div>
+        <div class="content-block-title">From Newton to Einstein</div>
+        <p>After Isaac Newton explained motion and gravity, physics appeared complete. But in the 19th century, James
+          Clerk Maxwell changed everything by unifying electricity and magnetism through <strong>Maxwell’s
+            Equations</strong>. These equations revealed something shocking: light always travels at a constant speed
+          (<strong>c ≈ 299,792 km/s</strong>), no matter how fast the observer moves.</p>
+        <p>This directly conflicted with Newtonian mechanics, where velocities simply add together. According to
+          Newton’s view, chasing a beam of light should make it look slower. Maxwell’s equations said otherwise,
+          creating one of the first major cracks in classical physics.</p>
+        <p>Later, Albert Einstein solved this contradiction through <strong>Relativity</strong>. Instead of changing
+          Maxwell’s equations, he changed humanity’s understanding of space and time itself—merging them into
+          <strong>4D spacetime</strong>.
+        </p>
+
+        <div class="formula-row">
+          <div class="formula">c = 1 / √(μ₀ ε₀) ≈ 3 × 10⁸ m/s</div>
+        </div>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>Newton →</strong> Space and time are absolute</li>
+            <li><strong>Maxwell →</strong> Light’s speed is always constant</li>
+            <li><strong>Einstein →</strong> Therefore space and time themselves must change</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 03 ═══ -->
+    <section id="michelson" class="reveal" data-title="Ch 03 · Michelson–Morley">
+      <p class="section-label">Chapter 03</p>
+      <h2 class="section-title">Michelson–Morley Experiment</h2>
+      <p class="section-sub">The Experiment That Shook Reality</p>
+      <div class="content-block">
+        <div class="content-block-eyebrow">1887</div>
+        <div class="content-block-title">The Ether Crisis</div>
+        <p>In the late 1800s, scientists believed light needed a medium to travel through, similar to how sound moves
+          through air. This invisible cosmic medium was called the <strong>luminiferous ether</strong>.</p>
+        <p>To detect Earth’s motion through this ether, Albert A. Michelson and Edward Morley split a beam of light into
+          two perpendicular paths and compared the time taken by each beam—expecting a difference just like swimming
+          with versus against a river current.</p>
+
+        <div class="quote-box">
+          No difference was detected. The speed of light remained exactly the same in every direction.
+          <span>The 1887 Null Result</span>
+        </div>
+
+        <p>This created a crisis for <strong>Newtonian physics</strong>: velocities did not add up for light. Einstein
+          resolved it by concluding that light needs no ether—and to keep light’s speed constant, <strong>space and time
+            themselves must be flexible</strong>.</p>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>Newton →</strong> Space and time are fixed</li>
+            <li><strong>Michelson–Morley →</strong> Light’s speed never changes in any direction</li>
+            <li><strong>Einstein →</strong> Space and time must stretch and shrink into 4D spacetime</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 04 ═══ -->
+    <section id="lorentz" class="reveal" data-title="Ch 04 · Lorentz Transformations">
+      <p class="section-label">Chapter 04</p>
+      <h2 class="section-title">Lorentz Transformations</h2>
+      <p class="section-sub">The Math That Quietly Predicted Relativity</p>
+      <div class="content-block">
+        <div class="content-block-eyebrow">Space and Time Merge</div>
+        <div class="content-block-title">The Mathematics of Relativity</div>
+        <p>After the Michelson–Morley experiment proved that light’s speed stays constant in every direction, physicist
+          Hendrik Lorentz developed mathematical equations to explain this strange behavior.</p>
+        <p>His equations revealed something revolutionary: <strong>time depends on space</strong>, and <strong>space
+            depends on time</strong>. Space and time were no longer separate entities.</p>
+        <p>Later, Albert Einstein realized these equations were not mathematical tricks, but the true architecture of
+          reality itself—laying the mathematical bedrock for <strong>Special Relativity</strong> and
+          <strong>4D spacetime</strong>.
+        </p>
+
+        <div class="formula-row">
+          <div class="formula">x′ = γ (x − vt)</div>
+          <div class="formula">t′ = γ (t − vx / c²)</div>
+          <div class="formula">γ = 1 / √(1 − v² / c²)</div>
+        </div>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>Michelson–Morley →</strong> Absolute time failed in the lab</li>
+            <li><strong>Lorentz →</strong> Space and time became mathematically linked</li>
+            <li><strong>Einstein →</strong> That mathematical link became physical reality</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 05 ═══ -->
+    <section id="special" class="reveal" data-title="Ch 05 · Special Relativity">
+      <p class="section-label">Chapter 05</p>
+      <h2 class="section-title">Special Relativity</h2>
+      <p class="section-sub">When light refuses to slow down, time itself has to bend.</p>
+
+      <div class="split-layout">
+        <div class="content-block">
+          <div class="content-block-eyebrow">1905 · The Miracle Year</div>
+          <div class="content-block-title">Two Simple Rules, One Mind-Bending Reality</div>
+          <p>In 1905, Albert Einstein rebuilt physics from two bold postulates: the <strong>laws of physics are
+              identical</strong> for all observers moving at constant velocity, and the <strong>speed of light (c) is
+              always constant</strong> for everyone.</p>
+          <p>Look at the interactive <strong>Light Clock</strong> on the right. A photon bounces straight up and down
+            inside a stationary clock. Drag the speed slider to make the second clock move faster: the photon must now
+            travel a longer diagonal zigzag path. Since light’s speed cannot increase to compensate, each tick takes
+            longer—proving visually why <strong>moving clocks literally run slower</strong>.</p>
+          <p>From those same two rules came length contraction, the breakdown of universal "now", and the most famous
+            equation in physics: <strong>E = mc²</strong>.</p>
+
+          <div class="formula-row">
+            <div class="formula">Δt′ = γ · Δt</div>
+            <div class="formula">L′ = L / γ</div>
+            <div class="formula">E = mc²</div>
+          </div>
+
+          <div class="short-box">
+            <div class="short-box-title">In Short</div>
+            <ul>
+              <li><strong>Constant c →</strong> Forces space and time to trade off against each other</li>
+              <li><strong>Time Dilation →</strong> Faster speed through space = slower ticking of time</li>
+              <li><strong>Next Step →</strong> Works for constant velocity, but gravity isn't included yet</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="diagram-card">
+            <div class="diagram-header">
+              <span class="diagram-tag">Interactive Photon Light Clock</span>
+              <span class="diagram-live">Live Simulation</span>
+            </div>
+            <canvas id="light-clock-canvas" width="400" height="295"></canvas>
+            <div class="diagram-controls">
+              <div class="slider-row">
+                <span>Ship Velocity: <strong id="vel-readout">0.72c</strong></span>
+                <strong id="gamma-readout">γ = 1.44× slower</strong>
+              </div>
+              <input type="range" id="vel-slider" min="0" max="0.95" step="0.01" value="0.72"
+                aria-label="Spaceship velocity fraction of light speed" />
+            </div>
+            <div class="diagram-foot">Drag the slider toward <strong>0.95c</strong> and watch the moving clock nearly
+              freeze!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 06 ═══ -->
+    <section id="minkowski" class="reveal" data-title="Ch 06 · Minkowski Spacetime">
+      <p class="section-label">Chapter 06</p>
+      <h2 class="section-title">Minkowski Spacetime</h2>
+      <p class="section-sub">Space and time alone are mere shadows. Only their 4D union is truly real.</p>
+
+      <div class="split-layout">
+        <div class="content-block">
+          <div class="content-block-eyebrow">1908 · Birth of 4D Geometry</div>
+          <div class="content-block-title">The 4D Fabric & Light Cones</div>
+          <p>Three years after Special Relativity, Einstein’s former professor <strong>Hermann Minkowski</strong>
+            revealed the true geometric picture hidden in the equations. Just as rotating a 3D pencil changes its width
+            and height shadows while keeping its true length unchanged, moving faster rotates your view between
+            <strong>space and time</strong>.
+          </p>
+
+          <div class="quote-box">
+            “Henceforth space by itself, and time by itself, are doomed to fade away into mere shadows, and only a kind
+            of union of the two will preserve an independent reality.”
+            <span>Hermann Minkowski · 1908</span>
+          </div>
+
+          <p>In this 4D map, every event has four coordinates: <strong>(x, y, z, ct)</strong>. Light beams spreading
+            from "Now" form a <strong>Light Cone</strong>. Anything inside the upper cone is your reachable
+            <strong>Future</strong>; anything in the lower cone is your causal <strong>Past</strong>. Everything outside
+            ("Elsewhere") is forever unreachable without breaking light speed.
+          </p>
+
+          <div class="formula-row">
+            <div class="formula">s² = x² + y² + z² − c²t²</div>
+          </div>
+
+          <div class="short-box">
+            <div class="short-box-title">In Short</div>
+            <ul>
+              <li><strong>Worldline →</strong> Your entire life is a path drawn through 4D spacetime</li>
+              <li><strong>Light Cone →</strong> Draws the strict boundary of cause and effect</li>
+              <li><strong>4D Invariant →</strong> Everyone disagrees on space & time separately, but agrees on s²</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="diagram-card">
+            <div class="diagram-header">
+              <span class="diagram-tag">Minkowski Light Cone</span>
+              <span class="diagram-live">4D Causality</span>
+            </div>
+            <canvas id="light-cone-canvas" width="400" height="330"></canvas>
+            <div class="diagram-foot">No signal or particle can cross the golden <strong>45° light boundary</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 07 ═══ -->
+    <section id="general" class="reveal" data-title="Ch 07 · General Relativity">
+      <p class="section-label">Chapter 07</p>
+      <h2 class="section-title">General Relativity Basics</h2>
+      <p class="section-sub">Gravity isn't an invisible rope pulling planets—it is the shape of 4D spacetime itself.</p>
+
+      <div class="split-layout">
+        <div class="content-block">
+          <div class="content-block-eyebrow">1915 · Gravity Reimagined</div>
+          <div class="content-block-title">Mass Curves 4D Spacetime</div>
+          <p>Special Relativity worked beautifully in flat space, but it left out <strong>gravity</strong>. After ten
+            years of deep work, Einstein realized that a freely falling person feels completely weightless—revealing
+            that gravity isn't a mysterious invisible pull reaching across empty space.</p>
+          <p>Instead, <strong>mass and energy warp the 4D fabric of spacetime around them</strong>. Planets orbit stars
+            because they follow the straightest possible paths (<strong>geodesics</strong>) across a curved 4D geometry.
+            Even massless <strong>light rays bend</strong> as they pass near stars and black holes—confirmed during the
+            1919 solar eclipse.</p>
+
+          <div class="formula-row">
+            <div class="formula">G_μν + Λg_μν = (8πG / c⁴) T_μν</div>
+          </div>
+
+          <div class="short-box">
+            <div class="short-box-title">In Short</div>
+            <ul>
+              <li><strong>Left Side (G_μν) →</strong> Describes how 4D spacetime curves</li>
+              <li><strong>Right Side (T_μν) →</strong> Describes where mass and energy sit</li>
+              <li><strong>Core Rule →</strong> Spacetime tells matter how to move; matter tells spacetime how to curve
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="diagram-card">
+            <div class="diagram-header">
+              <span class="diagram-tag">Spacetime Curvature Well</span>
+              <span class="diagram-live">Geodesic Orbit</span>
+            </div>
+            <canvas id="gravity-canvas" width="400" height="310"></canvas>
+            <div class="diagram-foot">Mass warps the 4D grid—curving both planetary orbits and passing beams of light.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 08 ═══ -->
+    <section id="tensor" class="reveal" data-title="Ch 08 · Tensor Mathematics">
+      <p class="section-label">Chapter 08</p>
+      <h2 class="section-title">Tensor Mathematics</h2>
+      <p class="section-sub">The mathematical machinery built to measure a warped four-dimensional universe.</p>
+
+      <div class="content-block">
+        <div class="content-block-eyebrow">Differential Geometry</div>
+        <div class="content-block-title">Why Ordinary Algebra Breaks Down</div>
+        <p>On a flat sheet of paper, school geometry works effortlessly. Draw a triangle on a curved globe, and its
+          angles add up to more than 180°. Now imagine doing physics on a <strong>4D fabric whose curvature shifts at
+            every single point in space and time</strong>.</p>
+        <p>To write laws of nature that stay identical no matter what stretched or curved coordinate grid an observer
+          picks, Einstein turned to <strong>Tensors</strong>. At the core sits the <strong>Metric Tensor (g_μν)</strong>—a
+          dynamic 4×4 mathematical ruler that encodes distances, angles, and gravity at every spot in spacetime.</p>
+
+        <div class="row-list">
+          <div class="row-item">
+            <div class="row-idx">RANK 0</div>
+            <div class="row-name">Scalar</div>
+            <div class="row-detail">A single number with magnitude only (e.g., mass or temperature). Identical in every
+              coordinate system.</div>
+          </div>
+          <div class="row-item">
+            <div class="row-idx">RANK 1</div>
+            <div class="row-name">Vector</div>
+            <div class="row-detail">Magnitude plus direction. In relativity, space and time merge into a 4-vector.</div>
+          </div>
+          <div class="row-item">
+            <div class="row-idx">RANK 2</div>
+            <div class="row-name">Metric Tensor (g_μν)</div>
+            <div class="row-detail">Stores the exact geometry of 4D spacetime—telling us how distances and clocks
+              stretch under gravity.</div>
+          </div>
+          <div class="row-item">
+            <div class="row-idx">RANK 4</div>
+            <div class="row-name">Riemann Tensor</div>
+            <div class="row-detail">Measures true tidal curvature of 4D spacetime—distinguishing genuine gravity from
+              weird coordinate maps.</div>
+          </div>
+        </div>
+
+        <div class="formula-row">
+          <div class="formula">ds² = g_μν dx^μ dx^ν</div>
+        </div>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>Problem →</strong> Flat Euclidean geometry collapses in curved 4D spacetime</li>
+            <li><strong>Solution →</strong> Tensors keep physical laws identical for every observer</li>
+            <li><strong>Result →</strong> Gravity becomes pure geometry encoded in g_μν</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 09 ═══ -->
+    <section id="quantum" class="reveal" data-title="Ch 09 · Quantum Foundations">
+      <p class="section-label">Chapter 09</p>
+      <h2 class="section-title">Quantum Mechanics Foundations</h2>
+      <p class="section-sub">Zoom down to atoms, and the smooth 4D universe turns into pure probability.</p>
+
+      <div class="split-layout">
+        <div class="content-block">
+          <div class="content-block-eyebrow">1900 – 1927 · The Subatomic Rebellion</div>
+          <div class="content-block-title">Waves, Uncertainty & Rigid Time</div>
+          <p>While Einstein mastered stars and galaxies, another revolution shook the atomic scale. In the
+            <strong>Double-Slit Experiment</strong>, firing electrons one by one through two slits still builds a
+            wave-like <strong>interference pattern</strong> on the detector—as if each particle travels through both
+            slits at once as a wave of probability.
+          </p>
+          <p><strong>Heisenberg’s Uncertainty Principle</strong> proved you can never simultaneously know a particle’s
+            exact position and momentum. Reality at microscopic scales isn't smooth like Einstein’s fabric—it is
+            discrete, quantized, and probabilistic.</p>
+          <p><strong>Here is the twist for our 4D mystery:</strong> in Schrödinger’s equation, position becomes a
+            quantum wave—yet <strong>time stays a fixed, classical background clock</strong>. Quantum mechanics quietly
+            keeps Newton’s rigid time, setting up physics' biggest collision.</p>
+
+          <div class="formula-row">
+            <div class="formula">iℏ (∂ψ / ∂t) = Ĥψ</div>
+            <div class="formula">Δx · Δp ≥ ℏ / 2</div>
+          </div>
+
+          <div class="short-box">
+            <div class="short-box-title">In Short</div>
+            <ul>
+              <li><strong>Wave-Particle Duality →</strong> Matter acts like probability waves until measured</li>
+              <li><strong>Quantization →</strong> Energy arrives in discrete packets, never infinitely smooth</li>
+              <li><strong>Time Clash →</strong> Treats time as an unbending clock—opposite to General Relativity</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="diagram-card">
+            <div class="diagram-header">
+              <span class="diagram-tag">Double-Slit Interference</span>
+              <span class="diagram-live">Wave Function ψ</span>
+            </div>
+            <canvas id="quantum-canvas" width="400" height="300"></canvas>
+            <div class="diagram-foot">Overlapping probability waves form bright constructive & dark destructive
+              bands.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 10 ═══ -->
+    <section id="quantum-field" class="reveal" data-title="Ch 10 · Quantum Field Theory">
+      <p class="section-label">Chapter 10</p>
+      <h2 class="section-title">Quantum Field Theory</h2>
+      <p class="section-sub">Particles aren't tiny solid marbles—they are ripples across invisible 4D fields.</p>
+
+      <div class="content-block">
+        <div class="content-block-eyebrow">The Standard Model</div>
+        <div class="content-block-title">Fields All the Way Down</div>
+        <p>Standard Quantum Mechanics broke down when particles moved near light speed. To fix that, physicists fused
+          <strong>Special Relativity</strong> with Quantum Mechanics to build <strong>Quantum Field Theory (QFT)</strong>.
+        </p>
+        <p>In QFT, the entire 4D universe is filled with overlapping quantum fields—an electron field, a photon field,
+          quark fields. What we call a "particle" is simply a tiny localized ripple in its field. Even "empty" vacuum
+          bubbles with fleeting <strong>virtual particles</strong>.</p>
+        <p>QFT powers the <strong>Standard Model</strong>—unifying three of nature’s four forces (electromagnetic,
+          strong nuclear, and weak nuclear) with staggering precision. Yet when physicists applied the exact same method
+          to the fourth force—<strong>gravity</strong>—the equations exploded into unstoppable infinities.</p>
+
+        <div class="formula-row">
+          <div class="formula">ℒ_QED = ψ̄ (iγ^μ D_μ − m) ψ − ¼ F_μν F^μν</div>
+        </div>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>QFT Triumph →</strong> Merged Special Relativity + Quantum Mechanics successfully</li>
+            <li><strong>3 Forces Unified →</strong> Electromagnetism, Strong, and Weak forces work as quantum fields</li>
+            <li><strong>The Brick Wall →</strong> Curved 4D gravity refuses to become a normal quantum field</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 11 ═══ -->
+    <section id="kaluza" class="reveal" data-title="Ch 11 · Kaluza–Klein Theory">
+      <p class="section-label">Chapter 11</p>
+      <h2 class="section-title">Kaluza–Klein Theory</h2>
+      <p class="section-sub">What if four dimensions aren't the end—just the ones big enough to notice?</p>
+
+      <div class="split-layout">
+        <div class="content-block">
+          <div class="content-block-eyebrow">1919 – 1926 · The Hidden 5th Dimension</div>
+          <div class="content-block-title">Compact Dimensions & The Tesseract</div>
+          <p>In 1919, mathematician <strong>Theodor Kaluza</strong> asked a wild question: what happens if you write
+            Einstein’s General Relativity in <strong>5 dimensions</strong> instead of 4? Miraculously,
+            <strong>Maxwell’s equations of electromagnetism</strong> popped right out of the extra dimension—suggesting
+            light itself might be ripples in unseen space.
+          </p>
+          <p>Why don’t we see this extra dimension? In 1926, <strong>Oskar Klein</strong> proposed
+            <strong>compactification</strong>. From afar, a garden hose looks like a 1D line; zoom in like an ant on its
+            surface, and you discover a tiny circular 2nd dimension wrapped around it. Extra spatial dimensions could be
+            curled up at the <strong>Planck scale (~10⁻³⁵ m)</strong>—far smaller than any atom.
+          </p>
+          <p>On the right is a rotating <strong>4D Tesseract (Hypercube)</strong> projected into our space—echoing the
+            exact 2D-shadow analogy we started this thesis with.</p>
+
+          <div class="short-box">
+            <div class="short-box-title">In Short</div>
+            <ul>
+              <li><strong>Kaluza →</strong> A 5th dimension naturally unified gravity and electromagnetism</li>
+              <li><strong>Klein →</strong> Extra dimensions hide by curling up at microscopic scales</li>
+              <li><strong>Legacy →</strong> Planted the mathematical seed for modern String Theory</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="visual-sticky">
+          <div class="diagram-card">
+            <div class="diagram-header">
+              <span class="diagram-tag">4D Tesseract Projection</span>
+              <span class="diagram-live">XW & YZ Rotation</span>
+            </div>
+            <canvas id="tesseract-canvas" width="400" height="320"></canvas>
+            <div class="diagram-foot">A 4-dimensional hypercube rotating through the <strong>w-axis</strong>—we only
+              perceive its shifting 3D shadow.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ CH 12 ═══ -->
+    <section id="string" class="reveal" data-title="Ch 12 · String & M-Theory">
+      <p class="section-label">Chapter 12</p>
+      <h2 class="section-title">String Theory & M-Theory</h2>
+      <p class="section-sub">Ten or eleven dimensions, vibrating strings, and physics' boldest bet on reality.</p>
+
+      <div class="content-block">
+        <div class="content-block-eyebrow">Beyond Point Particles</div>
+        <div class="content-block-title">Strings, Branes & The Holographic Universe</div>
+        <p>Why did gravity explode into infinities inside QFT? Because treating particles as
+          <strong>zero-dimensional points</strong> packs infinite energy into zero volume. <strong>String
+            Theory</strong> replaces point particles with tiny 1D vibrating strings. Like notes played on a guitar
+          string, different vibrations produce different particles—including the elusive <strong>graviton</strong>.
+        </p>
+        <p>The catch? The mathematics only stays consistent in <strong>10 dimensions</strong> (9 spatial + 1 time), with
+          6 hidden spatial dimensions folded into complex shapes called <strong>Calabi–Yau manifolds</strong>.</p>
+        <p>Later, Edward Witten unified five rival string theories into <strong>11-dimensional M-Theory</strong>,
+          introducing multi-dimensional membranes (<strong>branes</strong>). Studying black holes in this framework also
+          inspired the <strong>Holographic Principle (AdS/CFT)</strong>—suggesting our entire 3D volume of space and
+          gravity could be encoded on a distant 2D boundary, like a cosmic hologram.</p>
+
+        <div class="short-box">
+          <div class="short-box-title">In Short</div>
+          <ul>
+            <li><strong>String Theory →</strong> Particles are vibrating 1D strings requiring 10D spacetime</li>
+            <li><strong>M-Theory →</strong> Unifies all string theories in 11 dimensions with branes</li>
+            <li><strong>Holographic Principle →</strong> Hints spacetime itself may emerge from deeper quantum
+              information</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══ FINAL CLIMAX: THE UNSOLVED MYSTERY ═══ -->
+    <section id="unification" class="reveal" data-title="The Unsolved Mystery">
+      <p class="section-label">Final Climax · The Big Problem</p>
+      <h2 class="section-title">The Unsolved Mystery</h2>
+      <p class="section-sub">Two nearly perfect theories. One universe. Zero overlap where it matters most.</p>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num">4D</div>
+          <div class="stat-label">Observed Spacetime</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">11D</div>
+          <div class="stat-label">Predicted by M-Theory</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">100+</div>
+          <div class="stat-label">Years Since Clash Began</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">0</div>
+          <div class="stat-label">Proven Quantum Gravity</div>
+        </div>
+      </div>
+
+      <div class="content-block">
+        <div class="content-block-eyebrow">General Relativity vs. Quantum Mechanics</div>
+        <div class="content-block-title">Why They Still Refuse to Agree</div>
+        <p>This is why the <strong>4th Dimension</strong> is not just sci-fi—it sits right on the deepest fracture line
+          in modern physics. Every GPS satellite proves General Relativity right. Every microchip in your phone proves
+          Quantum Mechanics right. Yet force them into the same extreme arena—inside a <strong>black hole
+            singularity</strong> or at the birth of the <strong>Big Bang</strong>—and their versions of space and time
+          shatter completely.</p>
+
+        <div class="row-list">
+          <div class="row-item">
+            <div class="row-idx">FABRIC</div>
+            <div class="row-name">Smooth vs. Discrete</div>
+            <div class="row-detail">General Relativity demands an infinitely smooth 4D fabric. Quantum Mechanics demands
+              jittery, quantized fluctuations at the Planck scale.</div>
+          </div>
+          <div class="row-item">
+            <div class="row-idx">TIME</div>
+            <div class="row-name">Dynamic vs. Fixed</div>
+            <div class="row-detail">Relativity warps time with speed and gravity. Quantum Mechanics uses a rigid
+              external clock—and combining them erases time completely.</div>
+          </div>
+          <div class="row-item">
+            <div class="row-idx">RIVALS</div>
+            <div class="row-name">Strings vs. Loops</div>
+            <div class="row-detail">String Theory adds dimensions up to 11D. <strong>Loop Quantum Gravity</strong> keeps
+              4D and weaves spacetime out of tiny quantum loops. Neither has direct experimental proof yet.</div>
+          </div>
+        </div>
+
+        <div class="quote-box" style="margin-top: 2rem;">
+          Is the 4th dimension purely time? Is there a hidden spatial w-axis curled up beneath atoms? Or is spacetime
+          itself an emergent illusion woven from quantum entanglement? Right now, the most honest answer in all of
+          science is: <strong>we don't know yet.</strong> And that is exactly what makes it worth chasing.
+          <span>Thesis Conclusion · NotRachit</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-logo">4D</div>
+      <div class="footer-copy">© 2026 NotRachit · Personal Physics Thesis</div>
+      <div class="footer-gh"><a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </footer>
+
+  </div><!-- /page -->
+
+  <button id="fs-btn" title="Toggle Fullscreen (F)">⛶</button>
+
+  <script src="diagrams.js"></script>
+</body>
+
+</html>
